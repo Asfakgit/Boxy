@@ -88,7 +88,7 @@ export const TransactionsLedger = () => {
             {r.flow === 'IN' ? <ArrowDownLeft className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
           </div>
           <div>
-            <span className="font-extrabold text-sm text-slate-900 dark:text-white block">{r.reference || r.referenceId || r.id}</span>
+            <span className="font-semibold text-sm text-slate-900 dark:text-white block">{r.reference || r.referenceId || r.id}</span>
             <span className="text-[11px] text-slate-400 font-mono">{r.id}</span>
           </div>
         </div>
@@ -135,7 +135,7 @@ export const TransactionsLedger = () => {
       header: 'Amount',
       accessor: 'amount',
       render: (r) => (
-        <span className={`font-black text-sm ${r.flow === 'IN' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+        <span className={`font-bold text-sm ${r.flow === 'IN' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
           {r.flow === 'IN' ? '+' : '-'}{fmt(r.amount)}
         </span>
       )
@@ -147,7 +147,7 @@ export const TransactionsLedger = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">Transactions Ledger</h2>
+          <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">Transactions Ledger</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Real-time cash flow log synced directly to your Google Sheet's <strong>Transactions</strong> tab
           </p>
@@ -187,8 +187,8 @@ export const TransactionsLedger = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
         <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Money In (Sales)</p>
-            <h3 className="text-lg sm:text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5">{fmt(totalIn)}</h3>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Money In (Sales)</p>
+            <h3 className="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{fmt(totalIn)}</h3>
           </div>
           <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 flex items-center justify-center shrink-0">
             <ArrowDownLeft className="w-4 h-4" />
@@ -197,8 +197,8 @@ export const TransactionsLedger = () => {
 
         <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Money Out (Costs)</p>
-            <h3 className="text-lg sm:text-xl font-black text-rose-600 dark:text-rose-400 mt-0.5">{fmt(totalOut)}</h3>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Money Out (Costs)</p>
+            <h3 className="text-lg sm:text-xl font-bold text-rose-600 dark:text-rose-400 mt-0.5">{fmt(totalOut)}</h3>
           </div>
           <div className="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 flex items-center justify-center shrink-0">
             <ArrowUpRight className="w-4 h-4" />
@@ -207,8 +207,8 @@ export const TransactionsLedger = () => {
 
         <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex items-center justify-between sm:col-span-2 lg:col-span-1">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Net Cash Flow</p>
-            <h3 className={`text-lg sm:text-xl font-black mt-0.5 ${netCashFlow >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-rose-600'}`}>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Net Cash Flow</p>
+            <h3 className={`text-lg sm:text-xl font-bold mt-0.5 ${netCashFlow >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-rose-600'}`}>
               {fmt(netCashFlow)}
             </h3>
           </div>

@@ -132,7 +132,7 @@ export const SupplierManagement = () => {
       render: (r) => {
         const bal = Number(r.outstandingBalance || 0);
         return (
-          <span className={`font-black text-sm ${bal > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
+          <span className={`font-bold text-sm ${bal > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
             {fmt(bal)}
           </span>
         );
@@ -188,7 +188,7 @@ export const SupplierManagement = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">Supplier & Vendor Directory</h2>
+          <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">Supplier & Vendor Directory</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Manage your kitchen raw material vendors, wholesale suppliers, and pending bills
           </p>
@@ -212,8 +212,8 @@ export const SupplierManagement = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
         <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Registered Suppliers</p>
-            <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-0.5">{suppliers.length} Vendors</h3>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Registered Suppliers</p>
+            <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-0.5">{suppliers.length} Vendors</h3>
           </div>
           <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center shrink-0">
             <Building2 className="w-4 h-4" />
@@ -222,8 +222,8 @@ export const SupplierManagement = () => {
 
         <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Payables Due</p>
-            <h3 className="text-lg sm:text-xl font-black text-amber-600 mt-0.5">{fmt(totalPayables)}</h3>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Payables Due</p>
+            <h3 className="text-lg sm:text-xl font-bold text-amber-600 mt-0.5">{fmt(totalPayables)}</h3>
           </div>
           <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center shrink-0">
             <DollarSign className="w-4 h-4" />
@@ -320,7 +320,7 @@ export const SupplierManagement = () => {
                 required
                 value={payAmount}
                 onChange={(e) => setPayAmount(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-base bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-black text-rose-600"
+                className="w-full px-3.5 py-2.5 text-base bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-rose-600"
               />
             </div>
 

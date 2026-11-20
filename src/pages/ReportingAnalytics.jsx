@@ -942,9 +942,9 @@ export const ReportingAnalytics = () => {
           onClick={() => handleTabChange('customer-ledger')}
           className="p-2.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 text-left shadow-2xs active:scale-95 transition-all"
         >
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Receivables</span>
-          <span className="text-sm font-black text-rose-600 dark:text-rose-400 mt-0.5 block">{fmt(mobileReceivables)}</span>
-          <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold mt-0.5 flex items-center gap-0.5">
+          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Receivables</span>
+          <span className="text-sm font-bold text-rose-600 dark:text-rose-400 mt-0.5 block">{fmt(mobileReceivables)}</span>
+          <span className="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold mt-0.5 flex items-center gap-0.5">
             Customer Ledger <ChevronRight className="w-3 h-3" />
           </span>
         </button>
@@ -953,9 +953,9 @@ export const ReportingAnalytics = () => {
           onClick={() => handleTabChange('supplier-ledger')}
           className="p-2.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 text-left shadow-2xs active:scale-95 transition-all"
         >
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Payables</span>
-          <span className="text-sm font-black text-amber-600 dark:text-amber-400 mt-0.5 block">{fmt(mobilePayables)}</span>
-          <span className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5 flex items-center gap-0.5">
+          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Payables</span>
+          <span className="text-sm font-bold text-amber-600 dark:text-amber-400 mt-0.5 block">{fmt(mobilePayables)}</span>
+          <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5 flex items-center gap-0.5">
             Vendor Ledger <ChevronRight className="w-3 h-3" />
           </span>
         </button>
@@ -964,7 +964,7 @@ export const ReportingAnalytics = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <PieChart className="w-4 sm:w-5 h-4 sm:h-5 text-indigo-600 dark:text-indigo-400" />
             Financial & Sales Reports
           </h2>
@@ -1130,16 +1130,16 @@ export const ReportingAnalytics = () => {
             {/* Sales Revenue */}
             <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Today's Sales</span>
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Today's Sales</span>
                 <span className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400">
                   <TrendingUp className="w-3.5 h-3.5" />
                 </span>
               </div>
               <div className="mt-1">
-                <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+                <p className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                   {fmt(dailyData.totalSales)}
                 </p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                   {dailyData.ordersCount} orders billed
                 </p>
               </div>
@@ -1148,16 +1148,16 @@ export const ReportingAnalytics = () => {
             {/* Restock & Expenses */}
             <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Costs & Restock</span>
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Costs & Restock</span>
                 <span className="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400">
                   <TrendingDown className="w-3.5 h-3.5" />
                 </span>
               </div>
               <div className="mt-1">
-                <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+                <p className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                   {fmt(dailyData.totalPurchases + dailyData.totalExpenses)}
                 </p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                   Purchases & expenses
                 </p>
               </div>
@@ -1166,16 +1166,16 @@ export const ReportingAnalytics = () => {
             {/* Net Daily Profit */}
             <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Net Profit</span>
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Net Profit</span>
                 <span className={`p-1.5 rounded-lg ${dailyData.netProfit >= 0 ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400' : 'bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400'}`}>
                   <DollarSign className="w-3.5 h-3.5" />
                 </span>
               </div>
               <div className="mt-1">
-                <p className={`text-lg sm:text-xl font-black ${dailyData.netProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600'}`}>
+                <p className={`text-lg sm:text-xl font-bold ${dailyData.netProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600'}`}>
                   {fmt(dailyData.netProfit)}
                 </p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                   {dailyData.totalSales > 0 ? Math.round((dailyData.netProfit / dailyData.totalSales) * 100) : 0}% net margin
                 </p>
               </div>
@@ -1184,16 +1184,16 @@ export const ReportingAnalytics = () => {
             {/* Average Order Value */}
             <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Avg Order Value</span>
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Avg Order Value</span>
                 <span className="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400">
                   <ShoppingBag className="w-3.5 h-3.5" />
                 </span>
               </div>
               <div className="mt-1">
-                <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+                <p className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                   {fmt(dailyData.avgOrderValue)}
                 </p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                   GST: {fmt(dailyData.totalTax)}
                 </p>
               </div>
@@ -1207,7 +1207,7 @@ export const ReportingAnalytics = () => {
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-neutral-800/80 pb-2">
                 <div className="flex items-center gap-2">
                   <CreditCard className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                  <h4 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">Payment Method Distribution</h4>
+                  <h4 className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white">Payment Method Distribution</h4>
                 </div>
                 <span className="text-[11px] font-bold text-slate-400">
                   Total: {fmt(dailyData.totalSales)}
@@ -1226,8 +1226,8 @@ export const ReportingAnalytics = () => {
                           {method} ({m.count} bills)
                         </span>
                         <div className="flex items-center gap-2">
-                          <span className="text-slate-400 font-semibold text-[10px]">{pct}%</span>
-                          <span className="text-slate-900 dark:text-white font-black text-xs">{fmt(m.amount)}</span>
+                          <span className="text-slate-400 font-semibold text-[11px]">{pct}%</span>
+                          <span className="text-slate-900 dark:text-white font-bold text-xs">{fmt(m.amount)}</span>
                         </div>
                       </div>
                       <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-neutral-900 overflow-hidden">
@@ -1247,7 +1247,7 @@ export const ReportingAnalytics = () => {
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-neutral-800/80 pb-2">
                 <div className="flex items-center gap-2">
                   <Package className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                  <h4 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">Dishes & Items Sold Today</h4>
+                  <h4 className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white">Dishes & Items Sold Today</h4>
                 </div>
                 <span className="text-[11px] font-bold text-slate-400">
                   {dailyData.itemsSold.length} unique items
@@ -1263,14 +1263,14 @@ export const ReportingAnalytics = () => {
                   {dailyData.itemsSold.slice(0, 8).map((it, idx) => (
                     <div key={idx} className="py-2 flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2">
-                        <span className="w-4 h-4 rounded-md bg-slate-100 dark:bg-neutral-900 text-[10px] font-black text-slate-500 flex items-center justify-center">
+                        <span className="w-4 h-4 rounded-md bg-slate-100 dark:bg-neutral-900 text-[11px] font-bold text-slate-500 flex items-center justify-center">
                           #{idx + 1}
                         </span>
                         <span className="font-bold text-slate-800 dark:text-slate-200 text-xs">{it.name}</span>
                       </div>
                       <div className="text-right">
-                        <span className="font-black text-indigo-600 dark:text-indigo-400 block text-xs">{it.quantity} portions</span>
-                        {it.revenue > 0 && <span className="text-[10px] text-slate-400 font-bold">{fmt(it.revenue)}</span>}
+                        <span className="font-bold text-indigo-600 dark:text-indigo-400 block text-xs">{it.quantity} portions</span>
+                        {it.revenue > 0 && <span className="text-[11px] text-slate-400 font-bold">{fmt(it.revenue)}</span>}
                       </div>
                     </div>
                   ))}
@@ -1318,7 +1318,7 @@ export const ReportingAnalytics = () => {
                 {
                   header: 'Total Paid',
                   accessor: 'totalAmount',
-                  render: (r) => <span className="font-black text-sm text-slate-900 dark:text-white">{fmt(r.totalAmount)}</span>
+                  render: (r) => <span className="font-bold text-sm text-slate-900 dark:text-white">{fmt(r.totalAmount)}</span>
                 }
               ]}
               data={dailyData.daySales}
@@ -1394,16 +1394,16 @@ export const ReportingAnalytics = () => {
             {/* Monthly Sales */}
             <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Monthly Sales</span>
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Monthly Sales</span>
                 <span className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400">
                   <TrendingUp className="w-3.5 h-3.5" />
                 </span>
               </div>
               <div className="mt-1">
-                <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+                <p className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                   {fmt(monthlyData.totalSales)}
                 </p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                   {monthlyData.ordersCount} orders billed
                 </p>
               </div>
@@ -1412,16 +1412,16 @@ export const ReportingAnalytics = () => {
             {/* Monthly Purchases */}
             <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Restock Purchases</span>
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Restock Purchases</span>
                 <span className="p-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400">
                   <Package className="w-3.5 h-3.5" />
                 </span>
               </div>
               <div className="mt-1">
-                <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+                <p className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                   {fmt(monthlyData.totalPurchases)}
                 </p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                   Ingredient restocks
                 </p>
               </div>
@@ -1430,16 +1430,16 @@ export const ReportingAnalytics = () => {
             {/* Operating Expenses */}
             <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Expenses & Overheads</span>
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Expenses & Overheads</span>
                 <span className="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400">
                   <TrendingDown className="w-3.5 h-3.5" />
                 </span>
               </div>
               <div className="mt-1">
-                <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+                <p className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                   {fmt(monthlyData.totalExpenses)}
                 </p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                   Utilities & supplies
                 </p>
               </div>
@@ -1448,16 +1448,16 @@ export const ReportingAnalytics = () => {
             {/* Net Monthly Profit */}
             <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Net Monthly Profit</span>
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Net Monthly Profit</span>
                 <span className={`p-1.5 rounded-lg ${monthlyData.netProfit >= 0 ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400' : 'bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400'}`}>
                   <DollarSign className="w-3.5 h-3.5" />
                 </span>
               </div>
               <div className="mt-1">
-                <p className={`text-lg sm:text-xl font-black ${monthlyData.netProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600'}`}>
+                <p className={`text-lg sm:text-xl font-bold ${monthlyData.netProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600'}`}>
                   {fmt(monthlyData.netProfit)}
                 </p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-bold">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-bold">
                   Margin: {Math.round(monthlyData.profitMargin)}%
                 </p>
               </div>
@@ -1473,10 +1473,10 @@ export const ReportingAnalytics = () => {
                     <HeartHandshake className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">
+                    <h3 className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white">
                       Partner Profit Distribution ({selectedMonth})
                     </h3>
-                    <p className="text-[10px] text-neutral-500 dark:text-neutral-400">
+                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
                       Distributable: <span className="font-bold text-slate-900 dark:text-white">{fmt(monthlyData.partnerSummary.distributableProfit)}</span> • Labour Salaries: <span className="font-bold text-rose-500">{fmt(monthlyData.financials.labourSalaries)}</span>
                     </p>
                   </div>
@@ -1500,21 +1500,21 @@ export const ReportingAnalytics = () => {
                     className="p-2.5 sm:p-3 rounded-lg bg-slate-50 dark:bg-black border border-slate-200/80 dark:border-neutral-800 flex flex-col justify-between"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-extrabold text-xs text-slate-900 dark:text-white">{p.name}</span>
-                      <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-indigo-50 dark:bg-neutral-900 text-indigo-600 dark:text-indigo-400">
+                      <span className="font-semibold text-xs text-slate-900 dark:text-white">{p.name}</span>
+                      <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-neutral-900 text-indigo-600 dark:text-indigo-400">
                         {p.percentage}% Share
                       </span>
                     </div>
                     <div className="mt-2 space-y-0.5 text-xs">
-                      <div className="flex justify-between text-neutral-500 dark:text-neutral-400 text-[10px]">
+                      <div className="flex justify-between text-neutral-500 dark:text-neutral-400 text-[11px]">
                         <span>Profit Share:</span>
                         <span className="font-bold text-emerald-600 dark:text-emerald-400">{fmt(p.allocatedProfit)}</span>
                       </div>
-                      <div className="flex justify-between text-neutral-500 dark:text-neutral-400 text-[10px]">
+                      <div className="flex justify-between text-neutral-500 dark:text-neutral-400 text-[11px]">
                         <span>Drawings:</span>
                         <span className="font-bold text-rose-500">{fmt(p.totalWithdrawals)}</span>
                       </div>
-                      <div className="pt-1 border-t border-slate-200/60 dark:border-neutral-800 flex justify-between font-black text-[11px]">
+                      <div className="pt-1 border-t border-slate-200/60 dark:border-neutral-800 flex justify-between font-bold text-[11px]">
                         <span className="text-slate-700 dark:text-neutral-300">Balance:</span>
                         <span className={p.remainingBalance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}>
                           {fmt(p.remainingBalance)}
@@ -1558,7 +1558,7 @@ export const ReportingAnalytics = () => {
                 {
                   header: 'Sales Revenue',
                   accessor: 'sales',
-                  render: (r) => <span className="font-black text-sm text-emerald-600 dark:text-emerald-400">{fmt(r.sales)}</span>
+                  render: (r) => <span className="font-bold text-sm text-emerald-600 dark:text-emerald-400">{fmt(r.sales)}</span>
                 },
                 {
                   header: 'Restock Purchases',
@@ -1574,7 +1574,7 @@ export const ReportingAnalytics = () => {
                   header: 'Net Day Profit',
                   accessor: 'netProfit',
                   render: (r) => (
-                    <span className={`font-black text-sm ${r.netProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600'}`}>
+                    <span className={`font-bold text-sm ${r.netProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600'}`}>
                       {fmt(r.netProfit)}
                     </span>
                   )
@@ -1590,7 +1590,7 @@ export const ReportingAnalytics = () => {
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                <h4 className="font-extrabold text-sm text-slate-900 dark:text-white">Top 10 Selling Dishes of the Month</h4>
+                <h4 className="font-semibold text-sm text-slate-900 dark:text-white">Top 10 Selling Dishes of the Month</h4>
               </div>
               <span className="text-xs font-bold text-slate-400">
                 Sorted by units sold
@@ -1604,14 +1604,14 @@ export const ReportingAnalytics = () => {
                 {monthlyData.topProducts.slice(0, 10).map((p, idx) => (
                   <div key={idx} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 text-xs font-black flex items-center justify-center">
+                      <span className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 text-xs font-bold flex items-center justify-center">
                         #{idx + 1}
                       </span>
-                      <span className="font-extrabold text-sm text-slate-800 dark:text-slate-200">{p.name}</span>
+                      <span className="font-semibold text-sm text-slate-800 dark:text-slate-200">{p.name}</span>
                     </div>
                     <div className="text-right">
-                      <span className="font-black text-sm text-indigo-600 dark:text-indigo-400 block">{p.quantity} portions</span>
-                      {p.revenue > 0 && <span className="text-[10px] text-slate-400 font-bold">{fmt(p.revenue)}</span>}
+                      <span className="font-bold text-sm text-indigo-600 dark:text-indigo-400 block">{p.quantity} portions</span>
+                      {p.revenue > 0 && <span className="text-[11px] text-slate-400 font-bold">{fmt(p.revenue)}</span>}
                     </div>
                   </div>
                 ))}
@@ -1629,7 +1629,7 @@ export const ReportingAnalytics = () => {
           {/* Custom Date Range & Filters Panel */}
           <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
-              <span className="text-xs font-extrabold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
                 <Filter className="w-4 h-4 text-indigo-600" />
                 Custom Date Range & Filters
               </span>
@@ -1751,36 +1751,36 @@ export const ReportingAnalytics = () => {
           {/* Custom Summary KPI Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
             <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Sales</span>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Total Sales</span>
               <div className="mt-1">
-                <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">{fmt(customData.totalSales)}</p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{customData.ordersCount} orders</p>
+                <p className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">{fmt(customData.totalSales)}</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{customData.ordersCount} orders</p>
               </div>
             </div>
 
             <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Purchases</span>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Total Purchases</span>
               <div className="mt-1">
-                <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">{fmt(customData.totalPurchases)}</p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{customData.filteredPurchases.length} restock bills</p>
+                <p className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">{fmt(customData.totalPurchases)}</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{customData.filteredPurchases.length} restock bills</p>
               </div>
             </div>
 
             <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Expenses</span>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Total Expenses</span>
               <div className="mt-1">
-                <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">{fmt(customData.totalExpenses)}</p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{customData.filteredExpenses.length} expense logs</p>
+                <p className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">{fmt(customData.totalExpenses)}</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{customData.filteredExpenses.length} expense logs</p>
               </div>
             </div>
 
             <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Net Profit</span>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Net Profit</span>
               <div className="mt-1">
-                <p className={`text-lg sm:text-xl font-black ${customData.netProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600'}`}>
+                <p className={`text-lg sm:text-xl font-bold ${customData.netProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600'}`}>
                   {fmt(customData.netProfit)}
                 </p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-bold">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-bold">
                   Margin: {customData.totalSales > 0 ? Math.round((customData.netProfit / customData.totalSales) * 100) : 0}%
                 </p>
               </div>
@@ -1796,10 +1796,10 @@ export const ReportingAnalytics = () => {
                     <HeartHandshake className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">
+                    <h3 className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white">
                       Partner Profit Distribution (Filtered Range)
                     </h3>
-                    <p className="text-[10px] text-neutral-500 dark:text-neutral-400">
+                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
                       Distributable: <span className="font-bold text-slate-900 dark:text-white">{fmt(customData.partnerSummary.distributableProfit)}</span> • Labour Salaries: <span className="font-bold text-rose-500">{fmt(customData.financials.labourSalaries)}</span>
                     </p>
                   </div>
@@ -1823,21 +1823,21 @@ export const ReportingAnalytics = () => {
                     className="p-2.5 sm:p-3 rounded-lg bg-slate-50 dark:bg-black border border-slate-200/80 dark:border-neutral-800 flex flex-col justify-between"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-extrabold text-xs text-slate-900 dark:text-white">{p.name}</span>
-                      <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-indigo-50 dark:bg-neutral-900 text-indigo-600 dark:text-indigo-400">
+                      <span className="font-semibold text-xs text-slate-900 dark:text-white">{p.name}</span>
+                      <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-neutral-900 text-indigo-600 dark:text-indigo-400">
                         {p.percentage}% Share
                       </span>
                     </div>
                     <div className="mt-2 space-y-0.5 text-xs">
-                      <div className="flex justify-between text-neutral-500 dark:text-neutral-400 text-[10px]">
+                      <div className="flex justify-between text-neutral-500 dark:text-neutral-400 text-[11px]">
                         <span>Profit Share:</span>
                         <span className="font-bold text-emerald-600 dark:text-emerald-400">{fmt(p.allocatedProfit)}</span>
                       </div>
-                      <div className="flex justify-between text-neutral-500 dark:text-neutral-400 text-[10px]">
+                      <div className="flex justify-between text-neutral-500 dark:text-neutral-400 text-[11px]">
                         <span>Drawings:</span>
                         <span className="font-bold text-rose-500">{fmt(p.totalWithdrawals)}</span>
                       </div>
-                      <div className="pt-1 border-t border-slate-200/60 dark:border-neutral-800 flex justify-between font-black text-[11px]">
+                      <div className="pt-1 border-t border-slate-200/60 dark:border-neutral-800 flex justify-between font-bold text-[11px]">
                         <span className="text-slate-700 dark:text-neutral-300">Balance:</span>
                         <span className={p.remainingBalance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}>
                           {fmt(p.remainingBalance)}
@@ -1860,7 +1860,7 @@ export const ReportingAnalytics = () => {
                   { header: 'Supplier', accessor: 'supplierName', render: (r) => r.supplierName },
                   { header: 'Status', accessor: 'paymentStatus', render: (r) => <Badge variant="info">{r.paymentStatus || 'Paid'}</Badge> },
                   { header: 'Payment Method', accessor: 'paymentMethod', render: (r) => r.paymentMethod || 'Cash' },
-                  { header: 'Total Cost', accessor: 'totalAmount', render: (r) => <span className="font-black text-rose-600">{fmt(r.totalAmount)}</span> }
+                  { header: 'Total Cost', accessor: 'totalAmount', render: (r) => <span className="font-bold text-rose-600">{fmt(r.totalAmount)}</span> }
                 ]}
                 data={customData.filteredPurchases}
                 emptyMessage="No purchases match your custom filter."
@@ -1875,7 +1875,7 @@ export const ReportingAnalytics = () => {
                   { header: 'Category', accessor: 'category', render: (r) => <Badge variant="warning">{r.category}</Badge> },
                   { header: 'Payment Method', accessor: 'paymentMethod', render: (r) => r.paymentMethod },
                   { header: 'Description', accessor: 'description', render: (r) => r.description || '—' },
-                  { header: 'Amount', accessor: 'amount', render: (r) => <span className="font-black text-rose-600">{fmt(r.amount)}</span> }
+                  { header: 'Amount', accessor: 'amount', render: (r) => <span className="font-bold text-rose-600">{fmt(r.amount)}</span> }
                 ]}
                 data={customData.filteredExpenses}
                 emptyMessage="No expenses match your custom filter."
@@ -1890,7 +1890,7 @@ export const ReportingAnalytics = () => {
                   { header: 'Customer', accessor: 'customerName', render: (r) => r.customerName || 'Walk-in Customer' },
                   { header: 'Items Summary', accessor: 'itemsSummary', render: (r) => <span className="text-xs text-slate-600 dark:text-slate-300">{r.itemsSummary || (r.items || []).map(i => `${i.quantity}x ${i.productName || i.name}`).join(', ') || '—'}</span> },
                   { header: 'Payment Method', accessor: 'paymentMethod', render: (r) => <Badge variant="info">{r.paymentMethod || 'Cash'}</Badge> },
-                  { header: 'Total Paid', accessor: 'totalAmount', render: (r) => <span className="font-black text-sm text-slate-900 dark:text-white">{fmt(r.totalAmount)}</span> }
+                  { header: 'Total Paid', accessor: 'totalAmount', render: (r) => <span className="font-bold text-sm text-slate-900 dark:text-white">{fmt(r.totalAmount)}</span> }
                 ]}
                 data={customData.filteredSales}
                 emptyMessage="No sales match your custom filter."
@@ -1908,32 +1908,32 @@ export const ReportingAnalytics = () => {
           {/* Top Kitchen Metrics Banner */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Kitchen Stock Valuation</span>
-              <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1 block">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Kitchen Stock Valuation</span>
+              <span className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1 block">
                 {fmt(kitchenData.totalKitchenStockValuation)}
               </span>
               <span className="text-[11px] text-slate-400 mt-1 block">{kitchenData.stockReport.length} raw ingredients</span>
             </div>
 
             <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Low-Stock Alerts</span>
-              <span className={`text-xl sm:text-2xl font-black mt-1 block ${kitchenData.lowStockIngredientsCount > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Low-Stock Alerts</span>
+              <span className={`text-xl sm:text-2xl font-bold mt-1 block ${kitchenData.lowStockIngredientsCount > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
                 {kitchenData.lowStockIngredientsCount} Items
               </span>
               <span className="text-[11px] text-slate-400 mt-1 block">Below reorder alert level</span>
             </div>
 
             <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Recipes Configured</span>
-              <span className="text-xl sm:text-2xl font-black text-rose-600 dark:text-rose-400 mt-1 block">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Recipes Configured</span>
+              <span className="text-xl sm:text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1 block">
                 {kitchenData.recipeCostingList.filter(r => r.hasRecipe).length} / {kitchenData.recipeCostingList.length}
               </span>
               <span className="text-[11px] text-slate-400 mt-1 block">Menu snacks with BOM</span>
             </div>
 
             <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Completed Orders</span>
-              <span className="text-xl sm:text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-1 block">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Completed Orders</span>
+              <span className="text-xl sm:text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-1 block">
                 {kitchenData.invoiceConsumptionList.length} Invoices
               </span>
               <span className="text-[11px] text-slate-400 mt-1 block">Tracked for consumption</span>
@@ -1988,19 +1988,19 @@ export const ReportingAnalytics = () => {
               <Table
                 columns={[
                   { header: 'ID', accessor: 'id', render: (r) => <span className="font-mono text-xs">{r.id}</span> },
-                  { header: 'Material Name', accessor: 'name', render: (r) => <span className="font-extrabold text-xs text-slate-900 dark:text-white">{r.name}</span> },
+                  { header: 'Material Name', accessor: 'name', render: (r) => <span className="font-semibold text-xs text-slate-900 dark:text-white">{r.name}</span> },
                   { header: 'Category', accessor: 'category', render: (r) => <Badge variant="warning">{r.category || 'General'}</Badge> },
                   {
                     header: 'Current Stock',
                     accessor: 'currentStock',
                     render: (r) => (
-                      <span className={`font-black text-sm ${r.currentStock <= r.minStock ? 'text-rose-600' : 'text-slate-800 dark:text-slate-200'}`}>
+                      <span className={`font-bold text-sm ${r.currentStock <= r.minStock ? 'text-rose-600' : 'text-slate-800 dark:text-slate-200'}`}>
                         {r.currentStock} {r.unit}
                       </span>
                     )
                   },
                   { header: 'Cost / Unit', accessor: 'costPrice', render: (r) => <span className="font-bold text-xs">{fmt(r.costPrice)} / {r.unit}</span> },
-                  { header: 'Stock Valuation', accessor: 'valuation', render: (r) => <span className="font-black text-xs text-emerald-600">{fmt(r.valuation)}</span> },
+                  { header: 'Stock Valuation', accessor: 'valuation', render: (r) => <span className="font-bold text-xs text-emerald-600">{fmt(r.valuation)}</span> },
                   { header: 'Min Alert', accessor: 'minStock', render: (r) => <span className="text-xs text-slate-400">{r.minStock} {r.unit}</span> },
                   {
                     header: 'Stock Status',
@@ -2020,7 +2020,7 @@ export const ReportingAnalytics = () => {
               <Table
                 columns={[
                   { header: 'Code', accessor: 'productCode', render: (r) => <span className="font-mono text-xs font-bold text-indigo-600">{r.productCode || '—'}</span> },
-                  { header: 'Dish / Snack', accessor: 'productName', render: (r) => <span className="font-extrabold text-xs text-slate-900 dark:text-white">{r.productName}</span> },
+                  { header: 'Dish / Snack', accessor: 'productName', render: (r) => <span className="font-semibold text-xs text-slate-900 dark:text-white">{r.productName}</span> },
                   { header: 'Portions Sold', accessor: 'totalPortionsSold', render: (r) => <Badge variant="info">{r.totalPortionsSold} Portions</Badge> },
                   {
                     header: 'Raw Materials Consumed (BOM Breakdown)',
@@ -2029,7 +2029,7 @@ export const ReportingAnalytics = () => {
                       <div className="flex flex-wrap gap-1.5 py-1">
                         {r.ingredientsList.length > 0 ? (
                           r.ingredientsList.map((ing, i) => (
-                            <span key={i} className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-bold text-slate-800 dark:text-slate-200">
+                            <span key={i} className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-800 dark:text-slate-200">
                               <strong>{ing.totalQuantity} {ing.unit}</strong> {ing.rawMaterialName} ({fmt(ing.totalCost)})
                             </span>
                           ))
@@ -2044,7 +2044,7 @@ export const ReportingAnalytics = () => {
                     accessor: 'totalCost',
                     render: (r) => {
                       const cost = r.ingredientsList.reduce((sum, i) => sum + i.totalCost, 0);
-                      return <span className="font-black text-xs text-rose-600">{fmt(cost)}</span>;
+                      return <span className="font-bold text-xs text-rose-600">{fmt(cost)}</span>;
                     }
                   }
                 ]}
@@ -2070,7 +2070,7 @@ export const ReportingAnalytics = () => {
                       <div className="flex flex-wrap gap-1 py-1">
                         {r.ingredients.length > 0 ? (
                           r.ingredients.map((ing, i) => (
-                            <span key={i} className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-[10px] font-bold">
+                            <span key={i} className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-[11px] font-bold">
                               {ing.quantity} {ing.unit} {ing.rawMaterialName}
                             </span>
                           ))
@@ -2080,8 +2080,8 @@ export const ReportingAnalytics = () => {
                       </div>
                     )
                   },
-                  { header: 'Prep Cost', accessor: 'totalIngredientCost', render: (r) => <span className="font-black text-xs text-rose-600">{fmt(r.totalIngredientCost)}</span> },
-                  { header: 'Invoice Paid', accessor: 'totalAmount', render: (r) => <span className="font-black text-xs text-slate-900 dark:text-white">{fmt(r.totalAmount)}</span> }
+                  { header: 'Prep Cost', accessor: 'totalIngredientCost', render: (r) => <span className="font-bold text-xs text-rose-600">{fmt(r.totalIngredientCost)}</span> },
+                  { header: 'Invoice Paid', accessor: 'totalAmount', render: (r) => <span className="font-bold text-xs text-slate-900 dark:text-white">{fmt(r.totalAmount)}</span> }
                 ]}
                 data={kitchenData.invoiceConsumptionList}
                 emptyMessage="No invoice consumption logged yet."
@@ -2095,16 +2095,16 @@ export const ReportingAnalytics = () => {
               <Table
                 columns={[
                   { header: 'Code', accessor: 'productCode', render: (r) => <span className="font-mono text-xs">{r.productCode}</span> },
-                  { header: 'Dish / Snack', accessor: 'productName', render: (r) => <span className="font-extrabold text-xs text-slate-900 dark:text-white">{r.productName}</span> },
+                  { header: 'Dish / Snack', accessor: 'productName', render: (r) => <span className="font-semibold text-xs text-slate-900 dark:text-white">{r.productName}</span> },
                   { header: 'Category', accessor: 'category', render: (r) => <Badge variant="warning">{r.category}</Badge> },
-                  { header: 'Selling Price', accessor: 'sellingPrice', render: (r) => <span className="font-black text-xs text-slate-900 dark:text-white">{fmt(r.sellingPrice)}</span> },
-                  { header: 'Recipe Cost', accessor: 'recipeCost', render: (r) => <span className="font-black text-xs text-rose-600">{fmt(r.recipeCost)}</span> },
-                  { header: 'Gross Profit', accessor: 'grossProfit', render: (r) => <span className="font-black text-xs text-emerald-600">{fmt(r.grossProfit)}</span> },
+                  { header: 'Selling Price', accessor: 'sellingPrice', render: (r) => <span className="font-bold text-xs text-slate-900 dark:text-white">{fmt(r.sellingPrice)}</span> },
+                  { header: 'Recipe Cost', accessor: 'recipeCost', render: (r) => <span className="font-bold text-xs text-rose-600">{fmt(r.recipeCost)}</span> },
+                  { header: 'Gross Profit', accessor: 'grossProfit', render: (r) => <span className="font-bold text-xs text-emerald-600">{fmt(r.grossProfit)}</span> },
                   {
                     header: 'Margin %',
                     accessor: 'marginPct',
                     render: (r) => (
-                      <span className={`font-black text-xs ${r.marginPct >= 50 ? 'text-emerald-600' : 'text-amber-600'}`}>
+                      <span className={`font-bold text-xs ${r.marginPct >= 50 ? 'text-emerald-600' : 'text-amber-600'}`}>
                         {r.hasRecipe ? `${r.marginPct}%` : '—'}
                       </span>
                     )

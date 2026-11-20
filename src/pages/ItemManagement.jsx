@@ -650,7 +650,7 @@ export const ItemManagement = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">Items & Stock Inventory</h2>
+          <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">Items & Stock Inventory</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Real-time kitchen inventory counts, menu products, and raw ingredient restocking
           </p>
@@ -769,10 +769,10 @@ export const ItemManagement = () => {
                       </div>
                     )}
                     <div>
-                      <span className="font-extrabold text-sm text-slate-900 dark:text-white block">{r.name}</span>
+                      <span className="font-semibold text-sm text-slate-900 dark:text-white block">{r.name}</span>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="font-mono text-[10px] text-slate-400 font-bold">{r.code}</span>
-                        <span className="text-[10px] text-slate-400">• {r.category}</span>
+                        <span className="font-mono text-[11px] text-slate-400 font-bold">{r.code}</span>
+                        <span className="text-[11px] text-slate-400">• {r.category}</span>
                       </div>
                     </div>
                   </div>
@@ -796,11 +796,11 @@ export const ItemManagement = () => {
                   return (
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className={`text-base font-black ${isLow ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}`}>
+                        <span className={`text-base font-bold ${isLow ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}`}>
                           {r.currentStock} <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{r.unit}</span>
                         </span>
                       </div>
-                      <span className="text-[10px] text-slate-400">Min alert: {r.minStock} {r.unit}</span>
+                      <span className="text-[11px] text-slate-400">Min alert: {r.minStock} {r.unit}</span>
                     </div>
                   );
                 }
@@ -940,7 +940,7 @@ export const ItemManagement = () => {
                   const isLow = stock <= Number(r.minStock || 5);
                   return (
                     <div className="flex items-center gap-1.5">
-                      <span className={`font-black text-sm ${isLow ? 'text-amber-600 dark:text-amber-400' : 'text-slate-800 dark:text-white'}`}>
+                      <span className={`font-bold text-sm ${isLow ? 'text-amber-600 dark:text-amber-400' : 'text-slate-800 dark:text-white'}`}>
                         {stock} {r.unit || 'portion'}
                       </span>
                       {isLow && <AlertTriangle className="w-3.5 h-3.5 text-amber-500" title="Low stock alert" />}
@@ -951,7 +951,7 @@ export const ItemManagement = () => {
               {
                 header: 'Selling Price',
                 accessor: 'sellingPrice',
-                render: (r) => <span className="font-black text-sm text-emerald-600 dark:text-emerald-400">{fmt(r.sellingPrice)}</span>
+                render: (r) => <span className="font-bold text-sm text-emerald-600 dark:text-emerald-400">{fmt(r.sellingPrice)}</span>
               },
               {
                 header: 'Cost Price',
@@ -1048,7 +1048,7 @@ export const ItemManagement = () => {
                   const isLow = Number(r.currentStock || 0) <= Number(r.minStock || 0);
                   return (
                     <div className="flex items-center gap-1.5">
-                      <span className={`font-black text-sm ${isLow ? 'text-rose-600' : 'text-slate-800 dark:text-white'}`}>
+                      <span className={`font-bold text-sm ${isLow ? 'text-rose-600' : 'text-slate-800 dark:text-white'}`}>
                         {r.currentStock || 0} {r.unit || 'kg'}
                       </span>
                       {isLow && <AlertTriangle className="w-3.5 h-3.5 text-rose-500" title="Low stock threshold reached" />}
@@ -1068,8 +1068,8 @@ export const ItemManagement = () => {
                   const total = Number(r.totalAmount || (Number(r.currentStock || 0) * Number(r.costPrice || 0)));
                   return (
                     <div>
-                      <span className="font-black text-sm text-emerald-600 dark:text-emerald-400 block">{fmt(total)}</span>
-                      <span className="text-[10px] text-slate-400">Total Purchase Value</span>
+                      <span className="font-bold text-sm text-emerald-600 dark:text-emerald-400 block">{fmt(total)}</span>
+                      <span className="text-[11px] text-slate-400">Total Purchase Value</span>
                     </div>
                   );
                 }
@@ -1179,10 +1179,10 @@ export const ItemManagement = () => {
                           {cat.type === 'products' ? <UtensilsCrossed className="w-5 h-5" /> : <Package className="w-5 h-5" />}
                         </div>
                         <div className="min-w-0">
-                          <h4 className="font-extrabold text-base text-slate-900 dark:text-white truncate">
+                          <h4 className="font-semibold text-base text-slate-900 dark:text-white truncate">
                             {cat.name}
                           </h4>
-                          <span className="text-[10px] font-bold uppercase text-slate-400">
+                          <span className="text-[11px] font-bold uppercase text-slate-400">
                             {cat.typeLabel}
                           </span>
                         </div>
@@ -1201,13 +1201,13 @@ export const ItemManagement = () => {
                     {/* Stats */}
                     <div className="grid grid-cols-2 gap-2 my-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs">
                       <div>
-                        <span className="text-[10px] text-slate-400 block font-semibold">Total Items</span>
-                        <span className="font-black text-sm text-slate-800 dark:text-slate-200">
+                        <span className="text-[11px] text-slate-400 block font-semibold">Total Items</span>
+                        <span className="font-bold text-sm text-slate-800 dark:text-slate-200">
                           {cat.count} {cat.count === 1 ? 'item' : 'items'}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-slate-400 block font-semibold">
+                        <span className="text-[11px] text-slate-400 block font-semibold">
                           {cat.type === 'products' ? 'Price Range' : 'Current Stock'}
                         </span>
                         <span className="font-bold text-xs text-indigo-600 dark:text-indigo-400 truncate block">
@@ -1229,14 +1229,14 @@ export const ItemManagement = () => {
                           {item.image ? (
                             <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-[10px] font-bold text-slate-400">
+                            <div className="w-full h-full flex items-center justify-center text-[11px] font-bold text-slate-400">
                               {item.name?.slice(0, 2).toUpperCase()}
                             </div>
                           )}
                         </div>
                       ))}
                       {cat.items.length > 4 && (
-                        <span className="text-[10px] font-bold text-slate-400 px-1">
+                        <span className="text-[11px] font-bold text-slate-400 px-1">
                           +{cat.items.length - 4} more
                         </span>
                       )}
@@ -1283,11 +1283,11 @@ export const ItemManagement = () => {
         {activeTab === 'recipes' && (
           <div className="space-y-5 animate-fadeIn">
             {/* Header Informational Banner & Metrics */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-rose-500/10 via-amber-500/10 to-indigo-500/10 border border-rose-200/80 dark:border-rose-900/60 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="p-4 sm:p-5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/60 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
                   <ChefHat className="w-5 h-5 text-rose-600 dark:text-rose-400" />
-                  <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                     Recipe-Based Live Food Preparation (BOM)
                   </h3>
                 </div>
@@ -1299,12 +1299,12 @@ export const ItemManagement = () => {
               {/* Fast Stats */}
               <div className="flex items-center gap-3 shrink-0">
                 <div className="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs text-center">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Configured</span>
-                  <span className="text-sm font-black text-rose-600 dark:text-rose-400">{configuredRecipesCount} / {data?.products?.length || 0}</span>
+                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Configured</span>
+                  <span className="text-sm font-bold text-rose-600 dark:text-rose-400">{configuredRecipesCount} / {data?.products?.length || 0}</span>
                 </div>
                 <div className="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs text-center">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Raw Materials</span>
-                  <span className="text-sm font-black text-amber-600 dark:text-amber-400">{data?.rawMaterials?.length || 0} items</span>
+                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Raw Materials</span>
+                  <span className="text-sm font-bold text-amber-600 dark:text-amber-400">{data?.rawMaterials?.length || 0} items</span>
                 </div>
               </div>
             </div>
@@ -1363,10 +1363,10 @@ export const ItemManagement = () => {
                           </div>
                         )}
                         <div>
-                          <h4 className="font-extrabold text-sm text-slate-900 dark:text-white line-clamp-1">{product.name}</h4>
+                          <h4 className="font-semibold text-sm text-slate-900 dark:text-white line-clamp-1">{product.name}</h4>
                           <div className="flex items-center gap-1.5 mt-0.5">
-                            <span className="font-mono text-[10px] text-slate-400">{product.code}</span>
-                            <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold">
+                            <span className="font-mono text-[11px] text-slate-400">{product.code}</span>
+                            <span className="text-[11px] px-1.5 py-0.2 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold">
                               {product.category || 'Dishes'}
                             </span>
                           </div>
@@ -1375,11 +1375,11 @@ export const ItemManagement = () => {
 
                       {/* Status Badge */}
                       {hasRecipe ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 shrink-0">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 shrink-0">
                           <CheckCircle2 className="w-3 h-3" /> {ingredients.length} Ing.
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 border border-amber-200 dark:border-amber-800 shrink-0">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 border border-amber-200 dark:border-amber-800 shrink-0">
                           <AlertTriangle className="w-3 h-3" /> No Recipe
                         </span>
                       )}
@@ -1388,16 +1388,16 @@ export const ItemManagement = () => {
                     {/* Financial Economics (Cost, Price, Profit Margin) */}
                     <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 text-center">
                       <div>
-                        <span className="text-[10px] text-slate-400 font-semibold block">Selling Price</span>
-                        <span className="text-xs font-black text-slate-800 dark:text-slate-200">{fmt(sellingPrice)}</span>
+                        <span className="text-[11px] text-slate-400 font-semibold block">Selling Price</span>
+                        <span className="text-xs font-bold text-slate-800 dark:text-slate-200">{fmt(sellingPrice)}</span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-slate-400 font-semibold block">Recipe Cost</span>
-                        <span className="text-xs font-black text-rose-600 dark:text-rose-400">{fmt(totalCost)}</span>
+                        <span className="text-[11px] text-slate-400 font-semibold block">Recipe Cost</span>
+                        <span className="text-xs font-bold text-rose-600 dark:text-rose-400">{fmt(totalCost)}</span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-slate-400 font-semibold block">Margin</span>
-                        <span className={`text-xs font-black ${margin >= 50 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                        <span className="text-[11px] text-slate-400 font-semibold block">Margin</span>
+                        <span className={`text-xs font-bold ${margin >= 50 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
                           {hasRecipe ? `${margin}%` : '—'}
                         </span>
                       </div>
@@ -1405,7 +1405,7 @@ export const ItemManagement = () => {
 
                     {/* Ingredients Preview */}
                     <div>
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1.5">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-1.5">
                         Ingredients Required per Portion:
                       </span>
                       {hasRecipe ? (
@@ -1413,7 +1413,7 @@ export const ItemManagement = () => {
                           {ingredients.map((ing, i) => (
                             <span
                               key={i}
-                              className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-bold text-slate-700 dark:text-slate-300 shadow-2xs"
+                              className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-300 shadow-2xs"
                             >
                               <strong>{ing.quantity} {ing.unit}</strong> {ing.rawMaterialName}
                             </span>
@@ -1501,7 +1501,7 @@ export const ItemManagement = () => {
                   </Badge>
                 </div>
 
-                <h3 className="text-xl font-black text-slate-900 dark:text-white leading-tight">
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white leading-tight">
                   {viewingItem.name}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center justify-center sm:justify-start gap-1">
@@ -1517,20 +1517,20 @@ export const ItemManagement = () => {
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                   {viewingItem.type === 'product' ? 'Current Stock' : 'Units Bought / Stock'}
                 </span>
-                <span className="text-xl font-black text-indigo-600 dark:text-indigo-400 block mt-0.5">
+                <span className="text-xl font-bold text-indigo-600 dark:text-indigo-400 block mt-0.5">
                   {viewingItem.currentStock} <span className="text-xs font-bold text-slate-500">{viewingItem.unit}</span>
                 </span>
-                <span className="text-[10px] text-slate-400 block mt-1">Min threshold: {viewingItem.minStock} {viewingItem.unit}</span>
+                <span className="text-[11px] text-slate-400 block mt-1">Min threshold: {viewingItem.minStock} {viewingItem.unit}</span>
               </div>
 
               {/* Selling Price (if product) */}
               {viewingItem.type === 'product' && (
                 <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
                   <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Selling Price</span>
-                  <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 block mt-0.5">
+                  <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400 block mt-0.5">
                     {fmt(viewingItem.sellingPrice)}
                   </span>
-                  <span className="text-[10px] text-slate-400 block mt-1">Customer bill price</span>
+                  <span className="text-[11px] text-slate-400 block mt-1">Customer bill price</span>
                 </div>
               )}
 
@@ -1539,20 +1539,20 @@ export const ItemManagement = () => {
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                   {viewingItem.type === 'product' ? 'Cost Price' : 'Cost / Unit'}
                 </span>
-                <span className="text-xl font-black text-slate-800 dark:text-slate-200 block mt-0.5">
+                <span className="text-xl font-bold text-slate-800 dark:text-slate-200 block mt-0.5">
                   {fmt(viewingItem.costPrice)}
                 </span>
-                <span className="text-[10px] text-slate-400 block mt-1">Cost per {viewingItem.unit}</span>
+                <span className="text-[11px] text-slate-400 block mt-1">Cost per {viewingItem.unit}</span>
               </div>
 
               {/* Total Amount (for Raw Materials) */}
               {viewingItem.type !== 'product' && (
                 <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
                   <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Total Amount</span>
-                  <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 block mt-0.5">
+                  <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400 block mt-0.5">
                     {fmt(Number(viewingItem.totalAmount || (viewingItem.currentStock * viewingItem.costPrice)))}
                   </span>
-                  <span className="text-[10px] text-slate-400 block mt-1">Total purchase value</span>
+                  <span className="text-[11px] text-slate-400 block mt-1">Total purchase value</span>
                 </div>
               )}
 
@@ -1568,7 +1568,7 @@ export const ItemManagement = () => {
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400">
+                    <span className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
                       {Math.round(((viewingItem.sellingPrice - viewingItem.costPrice) / viewingItem.sellingPrice) * 100)}%
                     </span>
                   </div>
@@ -1588,7 +1588,7 @@ export const ItemManagement = () => {
                   </div>
                   <div className="sm:text-right">
                     <span className="text-[11px] text-slate-400 block font-bold uppercase tracking-wider">Total Purchase Value</span>
-                    <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+                    <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
                       {fmt(Number(viewingItem.totalAmount || (viewingItem.currentStock * viewingItem.costPrice)))}
                     </span>
                   </div>
@@ -1645,7 +1645,7 @@ export const ItemManagement = () => {
             <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border flex items-center justify-between">
               <div>
                 <span className="text-xs text-slate-500 block">Current Inventory</span>
-                <span className="text-xl font-black text-slate-900 dark:text-white">
+                <span className="text-xl font-bold text-slate-900 dark:text-white">
                   {adjustTarget.currentStock} {adjustTarget.unit}
                 </span>
               </div>
@@ -1665,7 +1665,7 @@ export const ItemManagement = () => {
                 value={adjustDelta}
                 onChange={(e) => setAdjustDelta(e.target.value)}
                 placeholder="e.g. +10 (new batch) or -5 (damage/spoilage)"
-                className="w-full px-3.5 py-2.5 text-base bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-black text-indigo-600"
+                className="w-full px-3.5 py-2.5 text-base bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-indigo-600"
               />
               <div className="flex gap-2 mt-2">
                 {[-10, -5, -1, 1, 5, 10, 25].map(val => (
@@ -1762,7 +1762,7 @@ export const ItemManagement = () => {
                           placeholder="Type new category name..."
                           className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800 border-2 border-indigo-500 rounded-xl font-bold text-slate-900 dark:text-white"
                         />
-                        <span className="text-[10px] text-slate-400 mt-1 block">Type custom category name</span>
+                        <span className="text-[11px] text-slate-400 mt-1 block">Type custom category name</span>
                       </div>
                     ) : (
                       <div className="relative">
@@ -1803,7 +1803,7 @@ export const ItemManagement = () => {
                             setIsCustomCategoryInput(false);
                             setEditingItem({ ...editingItem, category: cat });
                           }}
-                          className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all ${
+                          className={`px-2 py-0.5 rounded-lg text-[11px] font-bold transition-all ${
                             !isCustomCategoryInput && (editingItem.category || '').trim().toLowerCase() === cat.toLowerCase()
                               ? 'bg-indigo-600 text-white shadow-2xs'
                               : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -1823,7 +1823,7 @@ export const ItemManagement = () => {
                       value={editingItem.sellingPrice || ''}
                       onChange={(e) => setEditingItem({ ...editingItem, sellingPrice: e.target.value })}
                       placeholder="120.00"
-                      className="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-black text-emerald-600"
+                      className="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-emerald-600"
                     />
                   </div>
                 </div>
@@ -1862,7 +1862,7 @@ export const ItemManagement = () => {
                       value={editingItem.currentStock || ''}
                       onChange={(e) => setEditingItem({ ...editingItem, currentStock: e.target.value })}
                       placeholder="0"
-                      className="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-black text-indigo-600"
+                      className="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-indigo-600"
                     />
                   </div>
                   <div>
@@ -1954,7 +1954,7 @@ export const ItemManagement = () => {
                           placeholder="Type raw material category..."
                           className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800 border-2 border-amber-500 rounded-xl font-bold text-slate-900 dark:text-white"
                         />
-                        <span className="text-[10px] text-slate-400 mt-1 block">Type custom raw material category</span>
+                        <span className="text-[11px] text-slate-400 mt-1 block">Type custom raw material category</span>
                       </div>
                     ) : (
                       <div className="relative">
@@ -1995,7 +1995,7 @@ export const ItemManagement = () => {
                             setIsCustomCategoryInput(false);
                             setEditingItem({ ...editingItem, category: cat });
                           }}
-                          className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all ${
+                          className={`px-2 py-0.5 rounded-lg text-[11px] font-bold transition-all ${
                             !isCustomCategoryInput && (editingItem.category || '').trim().toLowerCase() === cat.toLowerCase()
                               ? 'bg-amber-600 text-white shadow-2xs'
                               : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -2030,10 +2030,10 @@ export const ItemManagement = () => {
                 {/* Dedicated Purchase & Stock Calculation Card */}
                 <div className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/90 dark:border-amber-800/60 space-y-3.5 shadow-2xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-amber-800 dark:text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="text-xs font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
                       <Calculator className="w-4 h-4 text-amber-600 dark:text-amber-400" /> Purchase & Cost Details
                     </span>
-                    <span className="text-[10px] text-amber-700/80 dark:text-amber-400 font-semibold bg-amber-100/80 dark:bg-amber-900/40 px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] text-amber-700/80 dark:text-amber-400 font-semibold bg-amber-100/80 dark:bg-amber-900/40 px-2 py-0.5 rounded-full">
                       ⚡ Auto-calculates both ways
                     </span>
                   </div>
@@ -2051,9 +2051,9 @@ export const ItemManagement = () => {
                         value={editingItem.currentStock ?? ''}
                         onChange={(e) => handleMaterialQtyChange(e.target.value)}
                         placeholder="0"
-                        className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-black text-indigo-600 dark:text-indigo-400 focus:ring-2 focus:ring-amber-400"
+                        className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-indigo-600 dark:text-indigo-400 focus:ring-2 focus:ring-amber-400"
                       />
-                      <span className="text-[10px] text-slate-400 mt-0.5 block">Quantity bought</span>
+                      <span className="text-[11px] text-slate-400 mt-0.5 block">Quantity bought</span>
                     </div>
 
                     {/* 2. Cost per unit */}
@@ -2068,9 +2068,9 @@ export const ItemManagement = () => {
                         value={editingItem.costPrice ?? ''}
                         onChange={(e) => handleMaterialCostChange(e.target.value)}
                         placeholder="0.00"
-                        className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-black text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-amber-400"
+                        className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-amber-400"
                       />
-                      <span className="text-[10px] text-slate-400 mt-0.5 block">Price per {editingItem.unit || 'kg'}</span>
+                      <span className="text-[11px] text-slate-400 mt-0.5 block">Price per {editingItem.unit || 'kg'}</span>
                     </div>
 
                     {/* 3. Total Amount */}
@@ -2085,16 +2085,16 @@ export const ItemManagement = () => {
                         value={editingItem.totalAmount ?? ''}
                         onChange={(e) => handleMaterialTotalChange(e.target.value)}
                         placeholder="e.g. 400.00"
-                        className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-black text-emerald-600 dark:text-emerald-400 focus:ring-2 focus:ring-amber-400"
+                        className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-emerald-600 dark:text-emerald-400 focus:ring-2 focus:ring-amber-400"
                       />
-                      <span className="text-[10px] text-slate-400 mt-0.5 block">Total purchase cost</span>
+                      <span className="text-[11px] text-slate-400 mt-0.5 block">Total purchase cost</span>
                     </div>
                   </div>
 
                   {/* Live Calculation Preview Pill */}
                   <div className="pt-2.5 border-t border-amber-200/70 dark:border-amber-800/60 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-300">
-                      <span className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 font-black">
+                      <span className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 font-bold">
                         {editingItem.currentStock || 0} {editingItem.unit || 'kg'}
                       </span>
                       <span>×</span>
@@ -2102,11 +2102,11 @@ export const ItemManagement = () => {
                         {fmt(editingItem.costPrice || 0)}
                       </span>
                       <span>=</span>
-                      <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-black text-sm">
+                      <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-bold text-sm">
                         {fmt(editingItem.totalAmount || (Number(editingItem.currentStock || 0) * Number(editingItem.costPrice || 0)))}
                       </span>
                     </div>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
                       Units × Cost/Unit = Total Purchase Amount
                     </span>
                   </div>
@@ -2125,7 +2125,7 @@ export const ItemManagement = () => {
                     placeholder="5"
                     className="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold"
                   />
-                  <span className="text-[10px] text-slate-400 mt-0.5 block">
+                  <span className="text-[11px] text-slate-400 mt-0.5 block">
                     Trigger low-stock notification when inventory falls below this amount
                   </span>
                 </div>
@@ -2267,20 +2267,20 @@ export const ItemManagement = () => {
                   </div>
                 )}
                 <div>
-                  <h4 className="font-extrabold text-sm text-slate-900 dark:text-white leading-tight">{recipeEditingProduct.name}</h4>
+                  <h4 className="font-semibold text-sm text-slate-900 dark:text-white leading-tight">{recipeEditingProduct.name}</h4>
                   <span className="text-[11px] text-slate-400 font-mono">{recipeEditingProduct.code} &bull; {recipeEditingProduct.category || 'Dishes'}</span>
                 </div>
               </div>
               <div className="text-right">
-                <span className="text-[10px] text-slate-400 font-bold uppercase block">Selling Price</span>
-                <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">{fmt(recipeEditingProduct.sellingPrice)}</span>
+                <span className="text-[11px] text-slate-400 font-bold uppercase block">Selling Price</span>
+                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{fmt(recipeEditingProduct.sellingPrice)}</span>
               </div>
             </div>
 
             {/* Ingredients Table */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="text-xs font-extrabold text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+                <label className="text-xs font-semibold text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
                   <CookingPot className="w-4 h-4 text-rose-500" /> Required Raw Materials ({recipeIngredients.length})
                 </label>
                 <Button
@@ -2318,7 +2318,7 @@ export const ItemManagement = () => {
                       >
                         {/* Raw Material Select (Cols 5) */}
                         <div className="col-span-12 sm:col-span-5">
-                          <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-0.5">
+                          <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-0.5">
                             Raw Material
                           </label>
                           <select
@@ -2337,7 +2337,7 @@ export const ItemManagement = () => {
 
                         {/* Quantity (Cols 3) */}
                         <div className="col-span-6 sm:col-span-3">
-                          <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-0.5">
+                          <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-0.5">
                             Portion Qty
                           </label>
                           <input
@@ -2348,13 +2348,13 @@ export const ItemManagement = () => {
                             value={row.quantity}
                             onChange={(e) => handleUpdateIngredientRow(idx, 'quantity', e.target.value)}
                             placeholder="e.g. 20"
-                            className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-black text-rose-600 dark:text-rose-400"
+                            className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-bold text-rose-600 dark:text-rose-400"
                           />
                         </div>
 
                         {/* Unit Select (Cols 2) */}
                         <div className="col-span-4 sm:col-span-2">
-                          <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-0.5">
+                          <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-0.5">
                             Unit
                           </label>
                           <select
@@ -2371,8 +2371,8 @@ export const ItemManagement = () => {
                         {/* Ingredient Cost & Delete (Cols 2) */}
                         <div className="col-span-2 sm:col-span-2 flex items-center justify-end gap-1.5 pt-3 sm:pt-0">
                           <div className="text-right">
-                            <span className="text-[10px] text-slate-400 font-bold block">Cost</span>
-                            <span className="text-xs font-black text-slate-800 dark:text-slate-200">{fmt(row.totalCost)}</span>
+                            <span className="text-[11px] text-slate-400 font-bold block">Cost</span>
+                            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">{fmt(row.totalCost)}</span>
                           </div>
                           <button
                             type="button"
@@ -2399,18 +2399,18 @@ export const ItemManagement = () => {
               const foodCostPct = sellingPrice > 0 ? ((totalRecipeCost / sellingPrice) * 100).toFixed(1) : 0;
 
               return (
-                <div className="p-3.5 rounded-xl bg-gradient-to-r from-rose-50 to-indigo-50 dark:from-rose-950/30 dark:to-indigo-950/30 border border-rose-200/80 dark:border-rose-900/60 space-y-2">
+                <div className="p-3.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/60 space-y-2">
                   <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
                     <span>Recipe Food Cost:</span>
-                    <span className="font-black text-rose-600 dark:text-rose-400">{fmt(totalRecipeCost)} ({foodCostPct}% Food Cost)</span>
+                    <span className="font-bold text-rose-600 dark:text-rose-400">{fmt(totalRecipeCost)} ({foodCostPct}% Food Cost)</span>
                   </div>
                   <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
                     <span>Menu Selling Price:</span>
-                    <span className="font-black text-slate-900 dark:text-white">{fmt(sellingPrice)}</span>
+                    <span className="font-bold text-slate-900 dark:text-white">{fmt(sellingPrice)}</span>
                   </div>
                   <div className="pt-2 border-t border-rose-200/60 dark:border-rose-900/60 flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-slate-900 dark:text-white">Estimated Gross Profit:</span>
-                    <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">
+                    <span className="text-xs font-semibold text-slate-900 dark:text-white">Estimated Gross Profit:</span>
+                    <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
                       {fmt(profitMargin)} ({marginPct}% Margin)
                     </span>
                   </div>

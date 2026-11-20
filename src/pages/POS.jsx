@@ -178,7 +178,7 @@ export const POS = () => {
   };
 
   return (
-    <div className="space-y-4 animate-fadeIn">
+    <div className={`space-y-4 ${cart.length > 0 && mobileViewTab === 'menu' ? 'pb-16 lg:pb-0' : ''}`}>
       {/* Mobile Switcher (Menu vs Cart) */}
       <div className="flex lg:hidden bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80">
         <button
@@ -201,7 +201,7 @@ export const POS = () => {
         >
           <span>Cart ({cart.reduce((s, i) => s + i.quantity, 0)})</span>
           {cart.length > 0 && (
-            <span className="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-black">
+            <span className="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-bold">
               {fmt(totalAmount)}
             </span>
           )}
@@ -244,7 +244,7 @@ export const POS = () => {
           </div>
 
           {/* Product Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-2.5 sm:gap-3 max-h-[calc(100vh-250px)] overflow-y-auto pr-1">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-2.5 sm:gap-3 lg:max-h-[calc(100dvh-250px)] lg:overflow-y-auto lg:pr-1">
             {filteredProducts.map(prod => {
               const inCart = cart.find(i => i.productCode === prod.code);
               return (
@@ -272,7 +272,7 @@ export const POS = () => {
                         if (hasRecipe) {
                           return (
                             <div className="absolute top-1.5 left-1.5">
-                              <span className="px-2 py-0.5 rounded-full bg-rose-600/90 backdrop-blur-xs text-white text-[9px] font-black shadow-xs flex items-center gap-1">
+                              <span className="px-2 py-0.5 rounded-full bg-rose-600/90 backdrop-blur-xs text-white text-[10px] font-bold shadow-xs flex items-center gap-1">
                                 <ChefHat className="w-2.5 h-2.5" /> Live Prep
                               </span>
                             </div>
@@ -284,11 +284,11 @@ export const POS = () => {
                           return (
                             <div className="absolute top-1.5 left-1.5">
                               {Number(prod.currentStock) <= Number(prod.minStock || 5) ? (
-                                <span className="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[9px] font-black shadow-xs">
+                                <span className="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold shadow-xs">
                                   {prod.currentStock} left
                                 </span>
                               ) : (
-                                <span className="px-2 py-0.5 rounded-full bg-slate-900/70 backdrop-blur-xs text-white text-[9px] font-bold shadow-xs">
+                                <span className="px-2 py-0.5 rounded-full bg-slate-900/70 backdrop-blur-xs text-white text-[10px] font-bold shadow-xs">
                                   {prod.currentStock} {prod.unit || 'in stock'}
                                 </span>
                               )}
@@ -299,14 +299,14 @@ export const POS = () => {
                       })()}
                     </div>
                     <h4 className="font-bold text-xs text-slate-900 dark:text-white line-clamp-1">{prod.name}</h4>
-                    <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono mt-0.5">
+                    <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono mt-0.5">
                       <span>{prod.code}</span>
-                      <span className="text-[9px] uppercase font-bold text-slate-400">{prod.category || 'Dishes'}</span>
+                      <span className="text-[10px] uppercase font-bold text-slate-400">{prod.category || 'Dishes'}</span>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                    <span className="font-black text-sm text-slate-900 dark:text-white">{fmt(prod.sellingPrice)}</span>
+                    <span className="font-bold text-sm text-slate-900 dark:text-white">{fmt(prod.sellingPrice)}</span>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); addToCart(prod); }}
@@ -346,8 +346,8 @@ export const POS = () => {
                   <UserCheck className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase text-slate-400 block">Customer</span>
-                  <span className="text-xs font-black text-slate-900 dark:text-white block">
+                  <span className="text-[11px] font-bold uppercase text-slate-400 block">Customer</span>
+                  <span className="text-xs font-bold text-slate-900 dark:text-white block">
                     {selectedCustomer ? (selectedCustomer.shopName || selectedCustomer.name) : 'Walk-in Customer'}
                   </span>
                 </div>
@@ -375,18 +375,18 @@ export const POS = () => {
             </div>
 
             {/* Cart Items List */}
-            <div className="space-y-2 max-h-60 sm:max-h-72 lg:max-h-[calc(100vh-420px)] overflow-y-auto pr-1">
+            <div className="space-y-2 max-h-60 sm:max-h-72 lg:max-h-[calc(100dvh-420px)] overflow-y-auto pr-1">
               {cart.map(item => (
                 <div key={item.productCode} className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 text-xs gap-1.5">
                   <div className="flex-1 min-w-0 pr-1">
                     <p className="font-bold text-slate-800 dark:text-slate-100 truncate">{item.productName}</p>
-                    <p className="text-[10px] text-slate-400">{fmt(item.unitPrice)} each</p>
+                    <p className="text-[11px] text-slate-400">{fmt(item.unitPrice)} each</p>
                   </div>
                   <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => updateCartQuantity(item.productCode, -1)}
-                      className="w-6 h-6 rounded-lg bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 transition-colors shrink-0"
+                      className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg bg-white dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 text-slate-600 dark:text-neutral-300 flex items-center justify-center hover:bg-slate-100 active:bg-slate-200 dark:active:bg-neutral-700 transition-colors shrink-0"
                       title="Decrease quantity by 1"
                     >
                       <Minus className="w-3 h-3" />
@@ -401,24 +401,24 @@ export const POS = () => {
                           setCartQuantity(item.productCode, 1);
                         }
                       }}
-                      className="w-11 sm:w-12 text-center font-black text-xs py-1 px-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-2xs shrink-0"
+                      className="w-11 sm:w-12 text-center font-bold text-xs py-1 px-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-2xs shrink-0"
                       title="Type sale quantity"
                     />
                     <button
                       type="button"
                       onClick={() => updateCartQuantity(item.productCode, 1)}
-                      className="w-6 h-6 rounded-lg bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 transition-colors shrink-0"
+                      className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg bg-white dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 text-slate-600 dark:text-neutral-300 flex items-center justify-center hover:bg-slate-100 active:bg-slate-200 dark:active:bg-neutral-700 transition-colors shrink-0"
                       title="Increase quantity by 1"
                     >
                       <Plus className="w-3 h-3" />
                     </button>
-                    <span className="w-14 sm:w-16 text-right font-black text-slate-900 dark:text-white shrink-0 truncate">
+                    <span className="w-14 sm:w-16 text-right font-bold text-slate-900 dark:text-white shrink-0 truncate">
                       {fmt(item.unitPrice * (Number(item.quantity) || 1))}
                     </span>
                     <button
                       type="button"
                       onClick={() => removeFromCart(item.productCode)}
-                      className="text-slate-400 hover:text-rose-500 p-1 shrink-0"
+                      className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-500 active:bg-rose-50 dark:active:bg-rose-950/40 shrink-0"
                       title="Remove item"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -451,7 +451,7 @@ export const POS = () => {
                             key={pct}
                             type="button"
                             onClick={() => setDiscount(val)}
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                            className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                               discount === val ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                             }`}
                           >
@@ -525,14 +525,14 @@ export const POS = () => {
                   <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-1.5">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-extrabold text-[11px] text-slate-700 dark:text-slate-300">GST Level:</span>
+                        <span className="font-semibold text-[11px] text-slate-700 dark:text-slate-300">GST Level:</span>
                         <div className="flex items-center gap-1">
                           {[0, 5, 12, 18].map(pct => (
                             <button
                               key={pct}
                               type="button"
                               onClick={() => setPosTaxRate(pct)}
-                              className={`px-1.5 py-0.5 rounded-md text-[10px] font-black transition-all ${
+                              className={`px-1.5 py-0.5 rounded-md text-[11px] font-bold transition-all ${
                                 taxRate === pct
                                   ? 'bg-indigo-600 text-white shadow-2xs'
                                   : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100'
@@ -558,9 +558,9 @@ export const POS = () => {
                             else setPosTaxRate(Math.max(0, Number(val)));
                           }}
                           placeholder="0"
-                          className="w-12 px-1.5 py-0.5 text-xs text-right font-black bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-indigo-600 dark:text-indigo-400 focus:ring-1 focus:ring-indigo-500"
+                          className="w-12 px-1.5 py-0.5 text-xs text-right font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-indigo-600 dark:text-indigo-400 focus:ring-1 focus:ring-indigo-500"
                         />
-                        <span className="text-[11px] font-black text-slate-400">%</span>
+                        <span className="text-[11px] font-bold text-slate-400">%</span>
                       </div>
                     </div>
 
@@ -573,9 +573,9 @@ export const POS = () => {
                   </div>
 
                   {/* Total Payable */}
-                  <div className="flex justify-between items-baseline text-base font-black text-slate-900 dark:text-white pt-2 border-t border-slate-200 dark:border-slate-700">
+                  <div className="flex justify-between items-baseline text-base font-bold text-slate-900 dark:text-white pt-2 border-t border-slate-200 dark:border-slate-700">
                     <span>Total Payable:</span>
-                    <span className="text-xl font-black text-indigo-600 dark:text-indigo-400">{fmt(totalAmount)}</span>
+                    <span className="text-xl font-bold text-indigo-600 dark:text-indigo-400">{fmt(totalAmount)}</span>
                   </div>
                 </div>
 
@@ -593,7 +593,7 @@ export const POS = () => {
                     variant="primary"
                     onClick={handleCheckout}
                     isLoading={isLoading}
-                    className="flex-[2] text-xs font-extrabold bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 shadow-md shadow-indigo-500/20"
+                    className="flex-[2] text-sm"
                     icon={CheckCircle2}
                   >
                     Complete ({fmt(totalAmount)})
@@ -663,11 +663,11 @@ export const POS = () => {
             <div id="printable-receipt" className="p-5 bg-white text-slate-900 border border-slate-200 rounded-2xl font-mono text-xs shadow-inner space-y-3">
               <div className="text-center space-y-0.5 border-b border-dashed border-slate-300 pb-3 flex flex-col items-center">
                 <img src={data?.settings?.logo || '/logo.jpg'} alt="Logo" className="w-12 h-12 rounded-xl object-cover mb-2 ring-1 ring-amber-400/40 shadow-xs" />
-                <h3 className="font-black text-sm tracking-wider uppercase">{data?.settings?.companyName || 'BOXY CLOUD KITCHEN'}</h3>
-                <p className="text-[10px] text-slate-500">{data?.settings?.tagline || 'Est. 2022'}</p>
-                <p className="text-[10px] text-slate-500">Invoice: #{lastOrder.invoiceNumber}</p>
-                <p className="text-[10px] text-slate-500">Date: {new Date(lastOrder.date).toLocaleString('en-GB')}</p>
-                <p className="text-[10px] text-slate-500">Client: {lastOrder.customerName}</p>
+                <h3 className="font-bold text-sm tracking-wider uppercase">{data?.settings?.companyName || 'BOXY CLOUD KITCHEN'}</h3>
+                <p className="text-[11px] text-slate-500">{data?.settings?.tagline || 'Est. 2022'}</p>
+                <p className="text-[11px] text-slate-500">Invoice: #{lastOrder.invoiceNumber}</p>
+                <p className="text-[11px] text-slate-500">Date: {new Date(lastOrder.date).toLocaleString('en-GB')}</p>
+                <p className="text-[11px] text-slate-500">Client: {lastOrder.customerName}</p>
               </div>
 
               {/* Items List */}
@@ -704,13 +704,13 @@ export const POS = () => {
                     <span>{fmt(lastOrder.taxAmount)}</span>
                   </div>
                 )}
-                <div className="flex justify-between font-black text-sm text-slate-900 pt-1 border-t border-slate-200">
+                <div className="flex justify-between font-bold text-sm text-slate-900 pt-1 border-t border-slate-200">
                   <span>Total Paid ({lastOrder.paymentMethod}):</span>
                   <span>{fmt(lastOrder.totalAmount)}</span>
                 </div>
               </div>
 
-              <div className="text-center pt-1 text-[10px] text-slate-500">
+              <div className="text-center pt-1 text-[11px] text-slate-500">
                 <p>{data?.settings?.invoiceFooter || 'Thank you for your visit!'}</p>
               </div>
             </div>
@@ -747,7 +747,7 @@ export const POS = () => {
                   icon={Share2}
                   onClick={handleSharePNGWhatsApp}
                   isLoading={isSharingPNG}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md shadow-emerald-600/20"
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-md shadow-emerald-600/20"
                 >
                   Share Bill (PNG) via WhatsApp
                 </Button>
@@ -792,12 +792,12 @@ export const POS = () => {
                   className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between"
                 >
                   <div>
-                    <h5 className="font-extrabold text-xs text-slate-900 dark:text-white">{item.rawMaterialName}</h5>
+                    <h5 className="font-semibold text-xs text-slate-900 dark:text-white">{item.rawMaterialName}</h5>
                     <span className="text-[11px] text-slate-400">
                       Required: <strong className="text-slate-700 dark:text-slate-300">{item.required} {item.unit}</strong> &bull; Available: <span className="text-rose-600 font-bold">{item.available} {item.unit}</span>
                     </span>
                   </div>
-                  <div className="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-xs font-black">
+                  <div className="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-xs font-bold">
                     Short by {item.deficit} {item.unit}
                   </div>
                 </div>
@@ -828,13 +828,13 @@ export const POS = () => {
 
       {/* Floating Bottom Cart Bar for Mobile View */}
       {cart.length > 0 && mobileViewTab === 'menu' && (
-        <div className="lg:hidden fixed bottom-20 left-4 right-4 z-40 animate-slideUp">
+        <div className="lg:hidden hide-on-keyboard fixed bottom-above-nav left-3 right-3 z-40 animate-slideUp">
           <button
             onClick={() => setMobileViewTab('cart')}
-            className="w-full py-3 px-4 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white rounded-2xl shadow-xl flex items-center justify-between font-black text-xs sm:text-sm active:scale-98 transition-transform"
+            className="w-full h-12 px-4 bg-indigo-600 active:bg-indigo-700 text-white rounded-xl shadow-lg flex items-center justify-between font-medium text-sm active:scale-[0.98] transition-transform"
           >
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center text-xs font-black">
+              <span className="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center text-xs font-bold">
                 {cart.reduce((s, i) => s + i.quantity, 0)}
               </span>
               <span>View Cart & Checkout</span>

@@ -62,13 +62,20 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
   }, [users]);
 
-  const login = (username, password) => {
+  const findUser = (username, password) => {
     const trimmedUser = (username || '').trim().toLowerCase();
     const trimmedPass = (password || '').trim();
-
-    const matched = users.find(
+    return users.find(
       u => u.username.toLowerCase() === trimmedUser && u.password === trimmedPass
     );
+  };
+
+  // Check credentials without starting a session (lets the login screen
+  // play its success animation before switching to the app).
+  const verifyCredentials = (username, password) => Boolean(findUser(username, password));
+
+  const login = (username, password) => {
+    const matched = findUser(username, password);
 
     if (matched) {
       const sessionData = {
@@ -127,6 +134,7 @@ export const AuthProvider = ({ children }) => {
         currentUser,
         isAuthenticated: Boolean(currentUser),
         login,
+        verifyCredentials,
         logout,
         changeCredentials,
         users

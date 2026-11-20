@@ -140,7 +140,7 @@ export const PurchaseManagement = () => {
     {
       header: 'Invoice Cost',
       accessor: 'totalAmount',
-      render: (r) => <span className="font-black text-sm text-slate-900 dark:text-white">{fmt(r.totalAmount)}</span>
+      render: (r) => <span className="font-bold text-sm text-slate-900 dark:text-white">{fmt(r.totalAmount)}</span>
     },
     {
       header: 'Payment Status',
@@ -189,7 +189,7 @@ export const PurchaseManagement = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">Purchases & Restocking</h2>
+          <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">Purchases & Restocking</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Record supplier orders and automatically replenish kitchen raw material inventory
           </p>
@@ -351,7 +351,7 @@ export const PurchaseManagement = () => {
                   value={totalAmount}
                   onChange={(e) => setTotalAmount(e.target.value)}
                   placeholder="2500.00"
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-black text-slate-900 dark:text-white"
+                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-900 dark:text-white"
                 />
               </div>
 

@@ -1,16 +1,19 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import { setNativeTheme } from '../utils/nativeBridge';
 
 const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem('boxy-theme');
-    if (saved) return saved;
+    try {
+      const saved = localStorage.getItem('boxy-theme');
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch { /* storage blocked */ }
     return 'dark';
   });
 
   useEffect(() => {
-    localStorage.setItem('boxy-theme', theme);
+    try { localStorage.setItem('boxy-theme', theme); } catch { /* storage blocked */ }
     const root = document.documentElement;
     if (theme === 'dark') {
       root.classList.add('dark');
@@ -19,6 +22,8 @@ export const ThemeProvider = ({ children }) => {
       root.classList.remove('dark');
       document.body.classList.remove('dark');
     }
+    // Keep the phone's status bar / navigation bar icons readable.
+    setNativeTheme(theme);
   }, [theme]);
 
   const toggleTheme = () => {

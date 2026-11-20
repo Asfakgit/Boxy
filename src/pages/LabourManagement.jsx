@@ -271,7 +271,7 @@ export const LabourManagement = () => {
       {/* 1. Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs">
         <div>
-          <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <HardHat className="w-5 h-5 text-amber-500" />
             <span>Labour Management</span>
           </h2>
@@ -343,7 +343,7 @@ export const LabourManagement = () => {
           {/* Date Pickers */}
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-bold text-slate-400 uppercase">From:</span>
+              <span className="text-[11px] font-bold text-slate-400 uppercase">From:</span>
               <input
                 type="date"
                 value={startDate}
@@ -355,7 +355,7 @@ export const LabourManagement = () => {
               />
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-bold text-slate-400 uppercase">To:</span>
+              <span className="text-[11px] font-bold text-slate-400 uppercase">To:</span>
               <input
                 type="date"
                 value={endDate}
@@ -375,16 +375,16 @@ export const LabourManagement = () => {
         {/* Total Active Workers */}
         <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Active Labourers</span>
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Active Labourers</span>
             <div className="p-1.5 rounded-lg bg-amber-50 dark:bg-neutral-900 text-amber-600 dark:text-amber-400">
               <HardHat className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="mt-1">
-            <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+            <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
               {labourSummary.totalActiveLabourers} Workers
             </h3>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
               Active staff & partners
             </p>
           </div>
@@ -393,16 +393,16 @@ export const LabourManagement = () => {
         {/* Total Salary Expense */}
         <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Salary Expense</span>
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Salary Expense</span>
             <div className="p-1.5 rounded-lg bg-rose-50 dark:bg-neutral-900 text-rose-600 dark:text-rose-400">
               <TrendingUp className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="mt-1">
-            <h3 className="text-lg sm:text-xl font-black text-rose-600 dark:text-rose-400">
+            <h3 className="text-lg sm:text-xl font-bold text-rose-600 dark:text-rose-400">
               {fmt(labourSummary.totalMonthlySalaryExpense)}
             </h3>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
               Operating deduction
             </p>
           </div>
@@ -411,16 +411,16 @@ export const LabourManagement = () => {
         {/* Total Salary Paid */}
         <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Paid</span>
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Paid</span>
             <div className="p-1.5 rounded-lg bg-emerald-50 dark:bg-neutral-900 text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="mt-1">
-            <h3 className="text-lg sm:text-xl font-black text-emerald-600 dark:text-emerald-400">
+            <h3 className="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">
               {fmt(labourSummary.totalSalaryPaid)}
             </h3>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
               Disbursed in period
             </p>
           </div>
@@ -429,16 +429,16 @@ export const LabourManagement = () => {
         {/* Total Pending Salary */}
         <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pending Salaries</span>
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Pending Salaries</span>
             <div className="p-1.5 rounded-lg bg-amber-50 dark:bg-neutral-900 text-amber-600 dark:text-amber-400">
               <AlertCircle className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="mt-1">
-            <h3 className={`text-lg sm:text-xl font-black ${labourSummary.totalPendingSalary > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}`}>
+            <h3 className={`text-lg sm:text-xl font-bold ${labourSummary.totalPendingSalary > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}`}>
               {fmt(labourSummary.totalPendingSalary)}
             </h3>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
               Wages due to staff
             </p>
           </div>
@@ -457,20 +457,20 @@ export const LabourManagement = () => {
                 {/* Top: Name, Role, Status */}
                 <div className="flex items-start justify-between gap-2.5">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center font-black text-sm shadow-sm shadow-amber-500/30 shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-sm shrink-0">
                       {worker.name.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <h3 className="font-extrabold text-sm text-slate-900 dark:text-white leading-tight">
+                      <h3 className="font-semibold text-sm text-slate-900 dark:text-white leading-tight">
                         {worker.name}
                       </h3>
-                      <p className="text-[10px] text-slate-400 font-medium mt-0.5">
+                      <p className="text-[11px] text-slate-400 font-medium mt-0.5">
                         {worker.jobRole || 'Kitchen Worker'}
                       </p>
                     </div>
                   </div>
 
-                  <Badge variant={worker.status === 'Active' ? 'success' : 'default'} className="text-[10px] px-2 py-0.5">
+                  <Badge variant={worker.status === 'Active' ? 'success' : 'default'} className="text-[11px] px-2 py-0.5">
                     {worker.status || 'Active'}
                   </Badge>
                 </div>
@@ -502,7 +502,7 @@ export const LabourManagement = () => {
 
                   <div className="flex justify-between items-center">
                     <span className="text-slate-400 font-medium">Earned This Period:</span>
-                    <span className="font-black text-slate-900 dark:text-white">{fmt(worker.earnedSalary)}</span>
+                    <span className="font-bold text-slate-900 dark:text-white">{fmt(worker.earnedSalary)}</span>
                   </div>
 
                   <div className="flex justify-between items-center">
@@ -511,8 +511,8 @@ export const LabourManagement = () => {
                   </div>
 
                   <div className="flex justify-between items-center pt-2 border-t border-slate-100 dark:border-neutral-800">
-                    <span className="font-extrabold text-slate-700 dark:text-slate-300">Pending Amount:</span>
-                    <span className={`font-black text-sm ${worker.pendingSalary > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                    <span className="font-semibold text-slate-700 dark:text-slate-300">Pending Amount:</span>
+                    <span className={`font-bold text-sm ${worker.pendingSalary > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                       {fmt(worker.pendingSalary)}
                     </span>
                   </div>
@@ -597,7 +597,7 @@ export const LabourManagement = () => {
                   <span className="w-6 h-6 rounded-lg bg-amber-100 dark:bg-neutral-900 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-xs">
                     {r.labourName?.[0] || 'L'}
                   </span>
-                  <span className="font-extrabold text-xs text-slate-900 dark:text-white">{r.labourName}</span>
+                  <span className="font-semibold text-xs text-slate-900 dark:text-white">{r.labourName}</span>
                 </div>
               )
             },
@@ -619,7 +619,7 @@ export const LabourManagement = () => {
             {
               header: 'Amount Paid',
               accessor: 'amount',
-              render: (r) => <span className="font-black text-xs text-emerald-600 dark:text-emerald-400">{fmt(r.amount)}</span>
+              render: (r) => <span className="font-bold text-xs text-emerald-600 dark:text-emerald-400">{fmt(r.amount)}</span>
             }
           ]}
           data={(data?.salaryPayments || []).filter(p => isWithinDateRange(p.date, startDate, endDate))}
@@ -641,13 +641,13 @@ export const LabourManagement = () => {
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-neutral-900 border border-slate-200/80 dark:border-neutral-800 flex justify-between items-center text-xs">
               <div>
                 <span className="text-slate-400 block font-medium">Pending Wage Due:</span>
-                <span className="font-black text-sm text-rose-600 dark:text-rose-400 mt-0.5 block">
+                <span className="font-bold text-sm text-rose-600 dark:text-rose-400 mt-0.5 block">
                   {fmt(selectedLabourerForPayment.pendingSalary)}
                 </span>
               </div>
               <div className="text-right">
                 <span className="text-slate-400 block font-medium">Standard Salary:</span>
-                <span className="font-black text-xs text-slate-900 dark:text-white mt-0.5 block">
+                <span className="font-bold text-xs text-slate-900 dark:text-white mt-0.5 block">
                   {fmt(selectedLabourerForPayment.baseSalary)} / {selectedLabourerForPayment.salaryType}
                 </span>
               </div>
@@ -829,7 +829,7 @@ export const LabourManagement = () => {
                   required
                   value={labourForm.salaryAmount}
                   onChange={(e) => setLabourForm(prev => ({ ...prev, salaryAmount: e.target.value }))}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-xl font-black text-amber-600 dark:text-amber-400"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-xl font-bold text-amber-600 dark:text-amber-400"
                 />
               </div>
             </div>
@@ -988,7 +988,7 @@ export const LabourManagement = () => {
             {/* Top Card */}
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-neutral-900 border border-slate-200/80 dark:border-neutral-800 flex justify-between items-center text-xs">
               <div>
-                <h4 className="font-black text-sm text-slate-900 dark:text-white">
+                <h4 className="font-bold text-sm text-slate-900 dark:text-white">
                   {selectedLabourerForStatement.name}
                 </h4>
                 <p className="text-slate-400 mt-0.5">
@@ -996,8 +996,8 @@ export const LabourManagement = () => {
                 </p>
               </div>
               <div className="text-right">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Pending Due</span>
-                <span className={`font-black text-base ${selectedLabourerForStatement.pendingSalary > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                <span className="text-[11px] uppercase font-bold text-slate-400 block">Pending Due</span>
+                <span className={`font-bold text-base ${selectedLabourerForStatement.pendingSalary > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                   {fmt(selectedLabourerForStatement.pendingSalary)}
                 </span>
               </div>
@@ -1006,16 +1006,16 @@ export const LabourManagement = () => {
             {/* Calculations Breakdown */}
             <div className="grid grid-cols-3 gap-2.5 text-xs">
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-neutral-900 border border-slate-100 dark:border-neutral-800">
-                <span className="text-[10px] text-slate-400 uppercase font-bold block">Base Structure</span>
-                <span className="font-black text-slate-900 dark:text-white mt-0.5 block">{fmt(selectedLabourerForStatement.baseSalary)}</span>
+                <span className="text-[11px] text-slate-400 uppercase font-bold block">Base Structure</span>
+                <span className="font-bold text-slate-900 dark:text-white mt-0.5 block">{fmt(selectedLabourerForStatement.baseSalary)}</span>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-neutral-900 border border-slate-100 dark:border-neutral-800">
-                <span className="text-[10px] text-slate-400 uppercase font-bold block">Total Earned</span>
-                <span className="font-black text-indigo-600 dark:text-indigo-400 mt-0.5 block">{fmt(selectedLabourerForStatement.earnedSalary)}</span>
+                <span className="text-[11px] text-slate-400 uppercase font-bold block">Total Earned</span>
+                <span className="font-bold text-indigo-600 dark:text-indigo-400 mt-0.5 block">{fmt(selectedLabourerForStatement.earnedSalary)}</span>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-neutral-900 border border-slate-100 dark:border-neutral-800">
-                <span className="text-[10px] text-slate-400 uppercase font-bold block">Total Paid</span>
-                <span className="font-black text-emerald-600 dark:text-emerald-400 mt-0.5 block">{fmt(selectedLabourerForStatement.totalPaid)}</span>
+                <span className="text-[11px] text-slate-400 uppercase font-bold block">Total Paid</span>
+                <span className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 block">{fmt(selectedLabourerForStatement.totalPaid)}</span>
               </div>
             </div>
 
@@ -1031,10 +1031,10 @@ export const LabourManagement = () => {
                   (selectedLabourerForStatement.paymentsList || []).map((p, idx) => (
                     <div key={idx} className="p-3 flex justify-between items-center text-xs bg-white dark:bg-black">
                       <div>
-                        <span className="font-black text-slate-900 dark:text-white block">{p.date ? new Date(p.date).toLocaleDateString('en-GB') : '—'}</span>
+                        <span className="font-bold text-slate-900 dark:text-white block">{p.date ? new Date(p.date).toLocaleDateString('en-GB') : '—'}</span>
                         <span className="text-[11px] text-slate-400">{p.month} • {p.paymentMethod}</span>
                       </div>
-                      <span className="font-black text-emerald-600 dark:text-emerald-400">+{fmt(p.amount)}</span>
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">+{fmt(p.amount)}</span>
                     </div>
                   ))
                 )}

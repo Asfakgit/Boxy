@@ -13,9 +13,26 @@
     --border-color: #e2e8f0;
     --accent-color: #4f46e5;
     --accent-hover: #4338ca;
+
+    /*
+     * Safe areas (status bar, notch, gesture bar).
+     * On Android, Capacitor injects --safe-area-inset-* (SystemBars insetsHandling: "css").
+     * In browsers we fall back to the standard env() values.
+     */
+    --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+    --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+    --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+    --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+
+    /* Height of the mobile bottom tab bar (without the safe area). */
+    --bottom-nav-h: 4rem;
+
+    color-scheme: light;
   }
 
   .dark {
+    color-scheme: dark;
+
     --bg-primary: #000000;
     --bg-secondary: #0a0a0a;
     --bg-tertiary: #141414;
@@ -68,6 +85,13 @@
     --color-indigo-900: #181822;
   }
 
+  html,
+  body {
+    height: 100%;
+    /* Stop the whole page rubber-banding / pull-to-refresh on mobile. */
+    overscroll-behavior: none;
+  }
+
   body {
     background-color: var(--bg-primary);
     color: var(--text-primary);
@@ -75,8 +99,114 @@
     overflow-x: hidden;
     margin: 0;
     padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
+  /* Remove the 300ms tap delay / double-tap zoom on controls. */
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  label,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  /* Text fields must stay selectable even inside `select-none` layouts. */
+  input,
+  textarea,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* Safe-area helpers                                                         */
+/* ------------------------------------------------------------------------ */
+
+@utility pt-safe {
+  padding-top: var(--safe-top);
+}
+
+@utility pb-safe {
+  padding-bottom: var(--safe-bottom);
+}
+
+@utility pl-safe {
+  padding-left: var(--safe-left);
+}
+
+@utility pr-safe {
+  padding-right: var(--safe-right);
+}
+
+@utility px-safe {
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+/* Space for content that scrolls behind the mobile bottom tab bar. */
+@utility pb-bottom-nav {
+  padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 1rem);
+}
+
+/* Floating elements that must sit just above the mobile bottom tab bar. */
+@utility bottom-above-nav {
+  bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 0.75rem);
+}
+
+/* Hidden while the on-screen keyboard is open (see nativeBridge.js). */
+.keyboard-open .hide-on-keyboard {
+  display: none !important;
+}
+
+.keyboard-open .pb-bottom-nav {
+  padding-bottom: 1rem;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Scrollbars                                                                */
+/* ------------------------------------------------------------------------ */
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.4);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.7);
 }
 
 /* Disable / Remove native number input spinner arrows across entire project */
@@ -97,65 +227,172 @@ input[type="number"] {
   appearance: textfield !important;
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
+/* ------------------------------------------------------------------------ */
+/* Simple surfaces (kept for components that still use these class names)    */
+/* ------------------------------------------------------------------------ */
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.4);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.7);
-}
-
-/* Glassmorphism & Modern UI Utilities */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
-}
-
-.dark .glass-panel {
-  background: rgba(10, 10, 10, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
-}
-
+.glass-panel,
 .glass-card {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.03), 0 0 3px rgba(15, 23, 42, 0.02);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
 }
 
+.dark .glass-panel,
 .dark .glass-card {
-  background: rgba(10, 10, 10, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.6);
+  background: #0a0a0a;
+  border-color: #1f1f1f;
 }
 
-.glass-card:hover {
-  box-shadow: 0 12px 30px -4px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
-  transform: translateY(-2px);
+/* ------------------------------------------------------------------------ */
+/* Animations                                                                */
+/* ------------------------------------------------------------------------ */
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-.dark .glass-card:hover {
-  box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.8);
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-/* Print Receipt Styles */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideRight {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes sheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  15%, 55% { transform: translateX(-8px); }
+  35%, 75% { transform: translateX(8px); }
+  90% { transform: translateX(-3px); }
+}
+
+@keyframes pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  60% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(30px, -40px, 0) scale(1.08); }
+  66% { transform: translate3d(-25px, 20px, 0) scale(0.95); }
+}
+
+@keyframes ringPulse {
+  0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.45); }
+  70% { box-shadow: 0 0 0 16px rgba(99, 102, 241, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+}
+
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes loginExit {
+  to { opacity: 0; transform: scale(1.04); filter: blur(2px); }
+}
+
+@keyframes drawCheck {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+@utility animate-fadeIn {
+  animation: fadeIn 0.2s ease-out backwards;
+}
+
+@utility animate-fadeUp {
+  animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@utility animate-slideUp {
+  animation: slideUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@utility animate-slideRight {
+  animation: slideRight 0.25s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@utility animate-slideIn {
+  animation: slideIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@utility animate-scaleIn {
+  animation: scaleIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@utility animate-sheetUp {
+  animation: sheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@utility animate-shake {
+  animation: shake 0.45s ease-in-out backwards;
+}
+
+@utility animate-pop {
+  animation: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+@utility animate-drift {
+  animation: drift 18s ease-in-out infinite;
+}
+
+@utility animate-ringPulse {
+  animation: ringPulse 2.4s ease-out infinite;
+}
+
+@utility animate-floatY {
+  animation: floatY 4s ease-in-out infinite;
+}
+
+@utility animate-loginExit {
+  animation: loginExit 0.35s ease-in forwards;
+}
+
+@utility animate-drawCheck {
+  stroke-dasharray: 24;
+  animation: drawCheck 0.35s ease-out 0.05s backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* Print Receipt Styles                                                      */
+/* ------------------------------------------------------------------------ */
+
 @media print {
   @page {
     margin: 0;

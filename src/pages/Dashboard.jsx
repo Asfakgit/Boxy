@@ -1,4 +1,5 @@
 import { useApp } from '../context/AppContext';
+import { useTheme } from '../context/ThemeContext';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
@@ -27,6 +28,8 @@ import { formatMoney } from '../utils/format';
 
 export const Dashboard = () => {
   const { metrics, data, refreshData, isSyncing } = useApp();
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const navigate = useNavigate();
   const currency = data?.settings?.currencySymbol || '₹';
   const appLogo = data?.settings?.logo || '/logo.jpg';
@@ -91,34 +94,33 @@ export const Dashboard = () => {
   return (
     <div className="space-y-6 animate-fadeIn">
       {/* 1. Welcome & Quick Action Header */}
-      <div className="p-3 sm:p-4 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="p-4 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <img
             src={appLogo}
             alt="Boxy Logo"
-            className="w-10 h-10 rounded-xl object-cover ring-2 ring-amber-400/50 shadow-md shadow-amber-500/20 shrink-0"
+            className="w-11 h-11 rounded-xl object-cover shrink-0"
           />
           <div className="min-w-0">
-            <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white truncate">
+            <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white truncate">
               {data?.settings?.companyName || 'Boxy Cloud Kitchen'}
             </h2>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
-              <Calendar className="w-3.5 h-3.5 text-indigo-500" />
+            <p className="text-xs text-slate-500 dark:text-neutral-400 flex items-center gap-1.5 mt-0.5">
+              <Calendar className="w-3.5 h-3.5" />
               <span>{todayFormatted}</span>
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+        <div className="grid grid-cols-2 md:flex items-center gap-2 shrink-0">
           <Button
             size="sm"
             variant="outline"
             icon={RefreshCw}
             isLoading={isSyncing}
             onClick={() => refreshData()}
-            className="text-xs h-7.5 px-2.5 py-1"
           >
-            {isSyncing ? 'Syncing...' : 'Sync Data'}
+            {isSyncing ? 'Syncing…' : 'Sync data'}
           </Button>
 
           <Button
@@ -126,16 +128,15 @@ export const Dashboard = () => {
             variant="primary"
             icon={Plus}
             onClick={() => navigate('/pos')}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-600/20 h-7.5 px-3 py-1"
           >
-            New Sale (POS)
+            New sale
           </Button>
         </div>
       </div>
 
       {/* 2. Low Stock Alert (Only shown if items are low) */}
       {lowStockCount > 0 && (
-        <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 flex items-center justify-between text-xs font-semibold">
+        <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 text-amber-900 dark:text-amber-200 flex items-center justify-between text-sm">
           <div className="flex items-center gap-2.5">
             <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
             <span>
@@ -144,7 +145,7 @@ export const Dashboard = () => {
           </div>
           <button
             onClick={() => navigate('/items')}
-            className="font-bold underline text-amber-700 dark:text-amber-300 hover:text-amber-800 shrink-0 ml-2"
+            className="font-medium text-amber-700 dark:text-amber-300 hover:underline shrink-0 ml-2"
           >
             View Stock &rarr;
           </button>
@@ -156,19 +157,19 @@ export const Dashboard = () => {
         {/* Today's Sales */}
         <div 
           onClick={() => navigate('/orders')}
-          className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs hover:border-indigo-400 cursor-pointer transition-all flex flex-col justify-between"
+          className="p-4 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 active:scale-[0.98] hover:border-indigo-400 cursor-pointer transition-all flex flex-col justify-between"
         >
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Today's Sales</span>
+            <span className="text-xs font-medium text-slate-500 dark:text-neutral-400">Today's Sales</span>
             <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
               <ShoppingBag className="w-3.5 h-3.5" />
             </div>
           </div>
           <div>
-            <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+            <h3 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white">
               {fmt(todaySalesAmount)}
             </h3>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
               {todayOrders.length} {todayOrders.length === 1 ? 'order' : 'orders'} today
             </p>
           </div>
@@ -177,19 +178,19 @@ export const Dashboard = () => {
         {/* Today's Expenses */}
         <div 
           onClick={() => navigate('/purchases')}
-          className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs hover:border-amber-400 cursor-pointer transition-all flex flex-col justify-between"
+          className="p-4 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 active:scale-[0.98] hover:border-amber-400 cursor-pointer transition-all flex flex-col justify-between"
         >
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Today's Costs</span>
+            <span className="text-xs font-medium text-slate-500 dark:text-neutral-400">Today's Costs</span>
             <div className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
               <Truck className="w-3.5 h-3.5" />
             </div>
           </div>
           <div>
-            <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+            <h3 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white">
               {fmt(todayCosts)}
             </h3>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
               Purchases & expenses
             </p>
           </div>
@@ -198,19 +199,19 @@ export const Dashboard = () => {
         {/* Today's Net Profit */}
         <div 
           onClick={() => navigate('/transactions')}
-          className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs hover:border-emerald-400 cursor-pointer transition-all flex flex-col justify-between"
+          className="p-4 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 active:scale-[0.98] hover:border-emerald-400 cursor-pointer transition-all flex flex-col justify-between"
         >
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Today's Profit</span>
+            <span className="text-xs font-medium text-slate-500 dark:text-neutral-400">Today's Profit</span>
             <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
               <TrendingUp className="w-3.5 h-3.5" />
             </div>
           </div>
           <div>
-            <h3 className={`text-lg sm:text-xl font-black ${todayNetProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600'}`}>
+            <h3 className={`text-lg sm:text-xl font-semibold ${todayNetProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600'}`}>
               {todayNetProfit >= 0 ? '+' : ''}{fmt(todayNetProfit)}
             </h3>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
               Sales minus today's costs
             </p>
           </div>
@@ -219,10 +220,10 @@ export const Dashboard = () => {
         {/* Inventory Stock Status */}
         <div 
           onClick={() => navigate('/items')}
-          className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs hover:border-purple-400 cursor-pointer transition-all flex flex-col justify-between"
+          className="p-4 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 active:scale-[0.98] hover:border-purple-400 cursor-pointer transition-all flex flex-col justify-between"
         >
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Stock Status</span>
+            <span className="text-xs font-medium text-slate-500 dark:text-neutral-400">Stock Status</span>
             <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${
               lowStockCount > 0 
                 ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-600' 
@@ -232,10 +233,10 @@ export const Dashboard = () => {
             </div>
           </div>
           <div>
-            <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+            <h3 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white">
               {lowStockCount > 0 ? `${lowStockCount} Low` : 'All Good'}
             </h3>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
               {lowStockCount > 0 ? 'Below reorder level' : 'Stock levels healthy'}
             </p>
           </div>
@@ -250,7 +251,7 @@ export const Dashboard = () => {
             title="Weekly Sales"
             subtitle="Total sales revenue for the past 7 days"
           >
-            <div className="h-64 w-full pt-3">
+            <div className="h-56 sm:h-64 w-full pt-2">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
                   <defs>
@@ -259,11 +260,11 @@ export const Dashboard = () => {
                       <stop offset="95%" stopColor="#4f46e5" stopOpacity={0.0}/>
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#262626" opacity={0.3} />
-                  <XAxis dataKey="day" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-                  <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDark ? '#262626' : '#e2e8f0'} />
+                  <XAxis dataKey="day" tick={{ fontSize: 11, fill: isDark ? '#a3a3a3' : '#64748b' }} tickLine={false} axisLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: isDark ? '#a3a3a3' : '#64748b' }} tickLine={false} axisLine={false} />
                   <Tooltip
-                    contentStyle={{ backgroundColor: '#000000', borderColor: '#262626', borderRadius: '12px', fontSize: '12px', color: '#ffffff', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }}
+                    contentStyle={{ backgroundColor: isDark ? '#0a0a0a' : '#ffffff', borderColor: isDark ? '#262626' : '#e2e8f0', borderRadius: '10px', fontSize: '12px', color: isDark ? '#ffffff' : '#0f172a' }}
                     formatter={(val) => [fmt(val), 'Sales']}
                   />
                   <Area
@@ -271,7 +272,7 @@ export const Dashboard = () => {
                     dataKey="sales"
                     name="Daily Sales"
                     stroke="#4f46e5"
-                    strokeWidth={2.5}
+                    strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#salesGradientSimple)"
                   />
@@ -289,7 +290,7 @@ export const Dashboard = () => {
             action={
               <button
                 onClick={() => navigate('/orders')}
-                className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
+                className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
               >
                 <span>All Orders</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -301,14 +302,14 @@ export const Dashboard = () => {
                 <div
                   key={order.invoiceNumber || idx}
                   onClick={() => navigate('/orders')}
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors cursor-pointer"
+                  className="flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-neutral-900 text-sm hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
                 >
                   <div className="flex-1 min-w-0 pr-2">
                     <div className="flex items-center gap-2">
-                      <span className="font-extrabold text-slate-900 dark:text-white truncate">
+                      <span className="font-semibold text-slate-900 dark:text-white truncate">
                         {order.customerName || 'Walk-in Customer'}
                       </span>
-                      <Badge variant={order.paymentMethod === 'Credit' ? 'warning' : 'default'} className="text-[10px] py-0 px-1.5">
+                      <Badge variant={order.paymentMethod === 'Credit' ? 'warning' : 'default'} className="text-[11px] py-0 px-1.5">
                         {order.paymentMethod || 'Cash'}
                       </Badge>
                     </div>
@@ -316,7 +317,7 @@ export const Dashboard = () => {
                       #{order.invoiceNumber} • {new Date(order.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </p>
                   </div>
-                  <span className="font-black text-sm text-slate-900 dark:text-white shrink-0">
+                  <span className="font-bold text-sm text-slate-900 dark:text-white shrink-0">
                     {fmt(order.totalAmount)}
                   </span>
                 </div>

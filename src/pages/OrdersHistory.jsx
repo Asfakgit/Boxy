@@ -94,7 +94,7 @@ export const OrdersHistory = () => {
           <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs">
             <Receipt className="w-4 h-4" />
           </div>
-          <span className="font-extrabold text-sm text-indigo-600 dark:text-indigo-400">{r.invoiceNumber}</span>
+          <span className="font-semibold text-sm text-indigo-600 dark:text-indigo-400">{r.invoiceNumber}</span>
         </div>
       )
     },
@@ -106,7 +106,7 @@ export const OrdersHistory = () => {
           <span className="font-bold text-slate-800 dark:text-slate-200 block">
             {r.date ? new Date(r.date).toLocaleDateString('en-GB') : '—'}
           </span>
-          <span className="text-slate-400 text-[10px]">
+          <span className="text-slate-400 text-[11px]">
             {r.date ? new Date(r.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
           </span>
         </div>
@@ -139,7 +139,7 @@ export const OrdersHistory = () => {
     {
       header: 'Total Paid',
       accessor: 'totalAmount',
-      render: (r) => <span className="font-black text-sm text-slate-900 dark:text-white">{fmt(r.totalAmount)}</span>
+      render: (r) => <span className="font-bold text-sm text-slate-900 dark:text-white">{fmt(r.totalAmount)}</span>
     },
     {
       header: 'Method',
@@ -217,7 +217,7 @@ export const OrdersHistory = () => {
       {/* Header with Cloud Sync, Open Sheet, and Export PDF */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">Orders & Invoices History</h2>
+          <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">Orders & Invoices History</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Complete audit log of all completed POS checkouts, stored directly in Google Sheets
           </p>
@@ -251,20 +251,20 @@ export const OrdersHistory = () => {
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
-          <p className="text-[10px] sm:text-xs font-bold uppercase text-slate-400">Total Invoiced</p>
-          <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1">{sales.length} Orders</h3>
+          <p className="text-[11px] sm:text-xs font-bold uppercase text-slate-400">Total Invoiced</p>
+          <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1">{sales.length} Orders</h3>
         </div>
         <div className="p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
-          <p className="text-[10px] sm:text-xs font-bold uppercase text-slate-400">Sales Volume</p>
-          <h3 className="text-xl sm:text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-1">{fmt(totalSalesRevenue)}</h3>
+          <p className="text-[11px] sm:text-xs font-bold uppercase text-slate-400">Sales Volume</p>
+          <h3 className="text-xl sm:text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">{fmt(totalSalesRevenue)}</h3>
         </div>
         <div className="p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
-          <p className="text-[10px] sm:text-xs font-bold uppercase text-slate-400">Gross Profit</p>
-          <h3 className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{fmt(totalGrossProfit)}</h3>
+          <p className="text-[11px] sm:text-xs font-bold uppercase text-slate-400">Gross Profit</p>
+          <h3 className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{fmt(totalGrossProfit)}</h3>
         </div>
         <div className="p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
-          <p className="text-[10px] sm:text-xs font-bold uppercase text-slate-400">Avg Order</p>
-          <h3 className="text-xl sm:text-2xl font-black text-slate-800 dark:text-white mt-1">{fmt(avgOrderValue)}</h3>
+          <p className="text-[11px] sm:text-xs font-bold uppercase text-slate-400">Avg Order</p>
+          <h3 className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-white mt-1">{fmt(avgOrderValue)}</h3>
         </div>
       </div>
 
@@ -307,11 +307,11 @@ export const OrdersHistory = () => {
             <div id="printable-receipt-history" className="p-5 bg-white text-slate-900 border border-slate-200 rounded-2xl font-mono text-xs shadow-inner space-y-3">
               <div className="text-center space-y-0.5 border-b border-dashed border-slate-300 pb-3 flex flex-col items-center">
                 <img src={data?.settings?.logo || '/logo.jpg'} alt="Logo" className="w-12 h-12 rounded-xl object-cover mb-2 ring-1 ring-amber-400/40 shadow-xs" />
-                <h3 className="font-black text-sm tracking-wider uppercase">{data?.settings?.companyName || 'BOXY CLOUD KITCHEN'}</h3>
-                <p className="text-[10px] text-slate-500">{data?.settings?.tagline || 'Est. 2022'}</p>
-                <p className="text-[10px] text-slate-500">Invoice: #{selectedOrder.invoiceNumber}</p>
-                <p className="text-[10px] text-slate-500">Date: {new Date(selectedOrder.date).toLocaleString('en-GB')}</p>
-                <p className="text-[10px] text-slate-500">Client: {selectedOrder.customerName || 'Walk-in'}</p>
+                <h3 className="font-bold text-sm tracking-wider uppercase">{data?.settings?.companyName || 'BOXY CLOUD KITCHEN'}</h3>
+                <p className="text-[11px] text-slate-500">{data?.settings?.tagline || 'Est. 2022'}</p>
+                <p className="text-[11px] text-slate-500">Invoice: #{selectedOrder.invoiceNumber}</p>
+                <p className="text-[11px] text-slate-500">Date: {new Date(selectedOrder.date).toLocaleString('en-GB')}</p>
+                <p className="text-[11px] text-slate-500">Client: {selectedOrder.customerName || 'Walk-in'}</p>
               </div>
 
               <div className="space-y-1.5 border-b border-dashed border-slate-300 pb-3">
@@ -352,13 +352,13 @@ export const OrdersHistory = () => {
                     <span>+{fmt(selectedOrder.taxAmount)}</span>
                   </div>
                 )}
-                <div className="flex justify-between font-black text-sm text-slate-900 pt-1 border-t border-slate-200">
+                <div className="flex justify-between font-bold text-sm text-slate-900 pt-1 border-t border-slate-200">
                   <span>Total Paid ({selectedOrder.paymentMethod}):</span>
                   <span>{fmt(selectedOrder.totalAmount)}</span>
                 </div>
               </div>
 
-              <div className="text-center pt-1 text-[10px] text-slate-500">
+              <div className="text-center pt-1 text-[11px] text-slate-500">
                 <p>{data?.settings?.invoiceFooter || 'Thank you for ordering with Boxy Cloud Kitchen!'}</p>
               </div>
             </div>
@@ -394,7 +394,7 @@ export const OrdersHistory = () => {
                   icon={Share2}
                   onClick={() => handleSharePNG(selectedOrder)}
                   isLoading={isSharingPNG}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md shadow-emerald-600/20"
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-md shadow-emerald-600/20"
                 >
                   Share Bill (PNG) via WhatsApp
                 </Button>

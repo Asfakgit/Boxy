@@ -58,7 +58,7 @@ export const Badge = ({ children, variant = 'default', className = '' }) => {
   const style = getStyle();
 
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition-colors ${style.wrap} ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium border ${style.wrap} ${className}`}>
       <span className={`w-1.5 h-1.5 rounded-full ${style.dot} shrink-0`}></span>
       <span>{children}</span>
     </span>

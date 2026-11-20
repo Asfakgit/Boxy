@@ -73,12 +73,14 @@ export const AppProvider = ({ children }) => {
     confirmText,
     cancelText = 'Cancel',
     type = 'delete', // 'delete', 'update', 'danger', 'info'
+    icon,
     onConfirm
   }) => {
     setConfirmDialog({
       title,
       message,
       itemName,
+      icon,
       confirmText: confirmText || (type === 'delete' || type === 'danger' ? 'Yes, Delete' : 'Yes, Update'),
       cancelText,
       type,
@@ -94,7 +96,8 @@ export const AppProvider = ({ children }) => {
   }, []);
 
   const showToast = useCallback((message, type = 'success') => {
-    const id = Date.now();
+    // Unique even when several toasts fire within the same millisecond.
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     setToasts(prev => [...prev, { id, message, type }]);
     setTimeout(() => {
       setToasts(prev => prev.filter(t => t.id !== id));

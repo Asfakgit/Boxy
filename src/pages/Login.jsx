@@ -1,150 +1,267 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
-import { Button } from '../components/ui/Button';
+import { useTheme } from '../context/ThemeContext';
+import { useBackHandler } from '../hooks/useBackHandler';
+import { exitApp, isNative } from '../utils/nativeBridge';
+import logoImg from '../assets/logo.jpeg';
 import {
   Lock,
   User,
   Eye,
   EyeOff,
   AlertCircle,
-  LogIn,
-  ShieldCheck
+  ArrowRight,
+  Loader2,
+  Sun,
+  Moon
 } from 'lucide-react';
 
+// Timings for the sign-in sequence (ms).
+const VERIFY_DELAY = 350;
+const SUCCESS_HOLD = 450;
+const EXIT_DURATION = 300;
+
+// Small staggered fade-up for each block of the card.
+const stagger = (index) => ({ animationDelay: `${120 + index * 70}ms` });
+
+const CheckMark = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12.5l4.5 4.5L19 7.5" className="animate-drawCheck" />
+  </svg>
+);
+
 export const Login = () => {
-  const { login } = useAuth();
+  const { login, verifyCredentials } = useAuth();
   const { data } = useApp();
+  const { theme, toggleTheme } = useTheme();
+
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorKey, setErrorKey] = useState(0);
+  // idle → loading → success → leaving  (or back to idle on error)
+  const [status, setStatus] = useState('idle');
+  const timers = useRef([]);
 
-  const logoSrc = data?.settings?.logo || '/logo.jpg';
+  const logoSrc = data?.settings?.logo || logoImg;
+  const companyName = data?.settings?.companyName || 'Boxy Cloud Kitchen';
+  const busy = status !== 'idle';
+
+  // Back button on the login screen closes the app.
+  useBackHandler(true, exitApp);
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  const later = (fn, ms) => {
+    timers.current.push(setTimeout(fn, ms));
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setError('');
-    setIsSubmitting(true);
+    if (busy) return;
 
-    try {
-      const res = login(username, password);
-      if (!res.success) {
-        setError(res.error || 'Invalid credentials. Please try again.');
+    setError('');
+    setStatus('loading');
+    document.activeElement?.blur?.(); // close the on-screen keyboard
+
+    later(() => {
+      if (!verifyCredentials(username, password)) {
+        setStatus('idle');
+        setError('Incorrect username or password');
+        setErrorKey(k => k + 1);
+        return;
       }
-    } catch (err) {
-      setError(err.message || 'An error occurred during login');
-    } finally {
-      setIsSubmitting(false);
-    }
+      setStatus('success');
+      later(() => setStatus('leaving'), SUCCESS_HOLD);
+      later(() => {
+        const res = login(username, password);
+        if (!res.success) {
+          setStatus('idle');
+          setError(res.error || 'Unable to sign in. Please try again.');
+          setErrorKey(k => k + 1);
+        }
+      }, SUCCESS_HOLD + EXIT_DURATION);
+    }, VERIFY_DELAY);
   };
 
+  const inputClass =
+    'w-full h-12 pl-11 pr-4 text-[15px] rounded-xl border bg-slate-50 dark:bg-neutral-900 ' +
+    'border-slate-200 dark:border-neutral-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-neutral-500 ' +
+    'outline-none transition-[border-color,box-shadow,background-color] duration-200 ' +
+    'focus:border-indigo-500 focus:bg-white dark:focus:bg-neutral-950 focus:ring-4 focus:ring-indigo-500/15 disabled:opacity-60';
+
+  const iconClass =
+    'absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400 transition-colors duration-200 ' +
+    'group-focus-within:text-indigo-500 pointer-events-none';
+
   return (
-    <div className="min-h-screen w-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-4 select-none">
-      {/* Background Ambient Glow */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-indigo-500/15 rounded-full blur-3xl animate-pulse"></div>
+    <div className="relative min-h-dvh w-full overflow-hidden bg-slate-50 dark:bg-black text-slate-900 dark:text-white select-none">
+      {/* Animated background */}
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="absolute -top-32 -left-24 w-80 h-80 rounded-full bg-indigo-400/25 dark:bg-indigo-600/20 blur-3xl animate-drift" />
+        <div className="absolute top-1/3 -right-28 w-80 h-80 rounded-full bg-amber-300/30 dark:bg-amber-500/10 blur-3xl animate-drift" style={{ animationDelay: '-6s' }} />
+        <div className="absolute -bottom-32 left-1/4 w-96 h-96 rounded-full bg-emerald-300/20 dark:bg-emerald-500/10 blur-3xl animate-drift" style={{ animationDelay: '-12s' }} />
+        <div
+          className="absolute inset-0 opacity-[0.35] dark:opacity-20"
+          style={{
+            backgroundImage: 'radial-gradient(currentColor 1px, transparent 1px)',
+            backgroundSize: '22px 22px',
+            color: theme === 'dark' ? '#404040' : '#cbd5e1',
+            maskImage: 'radial-gradient(ellipse at center, black 30%, transparent 75%)',
+            WebkitMaskImage: 'radial-gradient(ellipse at center, black 30%, transparent 75%)'
+          }}
+        />
       </div>
 
-      <div className="relative w-full max-w-md">
-        {/* Card Container */}
-        <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-2xl p-8 sm:p-10 space-y-7">
-          {/* Brand Header */}
-          <div className="text-center space-y-3">
-            <div className="inline-block relative">
-              <img
-                src={logoSrc}
-                alt="Boxy Kitchen Logo"
-                className="w-20 h-20 mx-auto rounded-3xl object-cover ring-4 ring-amber-400/40 shadow-xl shadow-amber-500/20 transition-transform duration-300 hover:scale-105"
-              />
-              <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 flex items-center justify-center text-white" title="Secure ERP Server">
-                <ShieldCheck className="w-3.5 h-3.5" />
-              </span>
-            </div>
+      {/* Theme toggle */}
+      <div className="absolute top-0 right-0 pt-safe pr-safe z-10">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="m-3 sm:m-5 w-10 h-10 rounded-xl flex items-center justify-center bg-white/80 dark:bg-neutral-900/80 border border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-300 hover:text-slate-900 dark:hover:text-white transition-colors animate-fadeIn"
+          title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          aria-label="Toggle theme"
+        >
+          {theme === 'dark' ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
+        </button>
+      </div>
 
-            <div>
-              <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                Boxy Cloud Kitchen
-              </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">
-                Enter your credentials to access POS & Kitchen ERP
-              </p>
+      {/* Content */}
+      <main className="relative min-h-dvh flex flex-col items-center justify-center px-5 pt-safe pb-safe">
+        <div className={`w-full max-w-sm py-10 ${status === 'leaving' ? 'animate-loginExit' : ''}`}>
+          {/* Brand */}
+          <div className="flex flex-col items-center text-center mb-7">
+            <div className="animate-floatY">
+              <div className="rounded-2xl animate-pop">
+                <img
+                  src={logoSrc}
+                  alt="Boxy logo"
+                  className="w-20 h-20 rounded-2xl object-cover shadow-lg shadow-indigo-500/10 animate-ringPulse"
+                  draggable="false"
+                />
+              </div>
             </div>
+            <h1 className="mt-5 text-2xl font-semibold tracking-tight animate-fadeUp" style={stagger(0)}>
+              Welcome back
+            </h1>
+            <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400 animate-fadeUp" style={stagger(1)}>
+              Sign in to {companyName}
+            </p>
           </div>
 
-          {/* Error Alert */}
-          {error && (
-            <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/80 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2.5 animate-shake">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                Username
-              </label>
-              <div className="relative">
-                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input
-                  type="text"
-                  required
-                  autoFocus
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="e.g. admin or cashier"
-                  className="w-full pl-10 pr-4 py-3 text-sm bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder-slate-400"
-                />
+          {/* Card */}
+          <div
+            key={errorKey}
+            className={`rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white/90 dark:bg-neutral-950/90 backdrop-blur-sm shadow-sm p-5 sm:p-6 ${
+              errorKey > 0 ? 'animate-shake' : 'animate-fadeUp'
+            }`}
+            style={errorKey > 0 ? undefined : stagger(1)}
+          >
+            {error && (
+              <div
+                role="alert"
+                className="mb-4 flex items-center gap-2.5 rounded-xl border border-rose-200 dark:border-rose-900/70 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-3 text-sm text-rose-700 dark:text-rose-300 animate-slideIn"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{error}</span>
               </div>
-            </div>
+            )}
 
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password"
-                  className="w-full pl-10 pr-10 py-3 text-sm bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder-slate-400"
-                />
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              <div className={errorKey > 0 ? '' : 'animate-fadeUp'} style={errorKey > 0 ? undefined : stagger(2)}>
+                <label htmlFor="login-username" className="block text-sm font-medium text-slate-700 dark:text-neutral-300 mb-1.5">
+                  Username
+                </label>
+                <div className="relative group">
+                  <User className={iconClass} />
+                  <input
+                    id="login-username"
+                    type="text"
+                    required
+                    autoFocus={!isNative()}
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="next"
+                    disabled={busy}
+                    value={username}
+                    onChange={(e) => { setUsername(e.target.value); if (error) setError(''); }}
+                    placeholder="Enter your username"
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              <div className={errorKey > 0 ? '' : 'animate-fadeUp'} style={errorKey > 0 ? undefined : stagger(3)}>
+                <label htmlFor="login-password" className="block text-sm font-medium text-slate-700 dark:text-neutral-300 mb-1.5">
+                  Password
+                </label>
+                <div className="relative group">
+                  <Lock className={iconClass} />
+                  <input
+                    id="login-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="current-password"
+                    enterKeyHint="go"
+                    disabled={busy}
+                    value={password}
+                    onChange={(e) => { setPassword(e.target.value); if (error) setError(''); }}
+                    placeholder="Enter your password"
+                    className={`${inputClass} pr-12`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(v => !v)}
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-neutral-200 transition-colors"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="w-[18px] h-[18px]" /> : <Eye className="w-[18px] h-[18px]" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className={errorKey > 0 ? 'pt-1' : 'pt-1 animate-fadeUp'} style={errorKey > 0 ? undefined : stagger(4)}>
                 <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-0.5"
-                  title={showPassword ? 'Hide password' : 'Show password'}
+                  type="submit"
+                  disabled={busy || !username.trim() || !password}
+                  className={`group relative w-full h-12 rounded-xl font-medium text-[15px] text-white flex items-center justify-center gap-2 transition-all duration-300 active:scale-[0.98] disabled:cursor-not-allowed ${
+                    status === 'success' || status === 'leaving'
+                      ? 'bg-emerald-600'
+                      : 'bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-600/50'
+                  }`}
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {status === 'loading' && (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <span>Signing in…</span>
+                    </>
+                  )}
+                  {(status === 'success' || status === 'leaving') && (
+                    <>
+                      <CheckMark />
+                      <span className="animate-fadeIn">Welcome!</span>
+                    </>
+                  )}
+                  {status === 'idle' && (
+                    <>
+                      <span>Sign in</span>
+                      <ArrowRight className="w-[18px] h-[18px] transition-transform duration-200 group-hover:translate-x-0.5 group-disabled:translate-x-0" />
+                    </>
+                  )}
                 </button>
               </div>
-            </div>
+            </form>
+          </div>
 
-            <Button
-              type="submit"
-              variant="primary"
-              isLoading={isSubmitting}
-              icon={LogIn}
-              className="w-full py-3 bg-gradient-to-r from-amber-500 via-orange-500 to-indigo-600 hover:from-amber-600 hover:to-indigo-700 text-white font-extrabold text-sm rounded-2xl shadow-lg shadow-indigo-600/25 active:scale-[0.99] transition-all"
-            >
-              Sign In to Boxy ERP
-            </Button>
-          </form>
+          <p className="mt-6 text-center text-xs text-slate-400 dark:text-neutral-500 animate-fadeIn" style={{ animationDelay: '500ms' }}>
+            Boxy POS & Kitchen ERP
+          </p>
         </div>
-
-        {/* Footer info */}
-        <p className="text-center text-[11px] text-slate-500 dark:text-slate-400 mt-4">
-          Boxy Cloud Kitchen Enterprise Edition • 2026
-        </p>
-      </div>
+      </main>
     </div>
   );
 };
-

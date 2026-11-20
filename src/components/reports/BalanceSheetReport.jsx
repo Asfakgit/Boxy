@@ -221,7 +221,7 @@ export const BalanceSheetReport = () => {
             onError={(e) => { e.currentTarget.style.display = 'none'; }}
           />
           <div className="min-w-0">
-            <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white truncate">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white truncate">
               {data?.settings?.companyName || 'Boxy Cloud Kitchen'}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -252,7 +252,7 @@ export const BalanceSheetReport = () => {
               <Calendar className="w-4 h-4" />
             </div>
             <div className="flex-1 sm:flex-initial">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">As of Date</span>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">As of Date</span>
               <input
                 type="date"
                 value={asOfDate}
@@ -313,14 +313,14 @@ export const BalanceSheetReport = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
         <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Assets</span>
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Assets</span>
             <div className="p-1.5 rounded-lg bg-indigo-50 dark:bg-neutral-900 text-indigo-600 dark:text-indigo-400">
               <Scale className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="mt-1">
-            <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">{fmt(balanceSheet.totalAssets)}</h3>
-            <p className="text-[10px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+            <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">{fmt(balanceSheet.totalAssets)}</h3>
+            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
               Cash & Inventory at cost
             </p>
           </div>
@@ -328,14 +328,14 @@ export const BalanceSheetReport = () => {
 
         <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Liabilities</span>
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Liabilities</span>
             <div className="p-1.5 rounded-lg bg-rose-50 dark:bg-neutral-900 text-rose-600 dark:text-rose-400">
               <CreditCard className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="mt-1">
-            <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">{fmt(balanceSheet.totalLiabilities)}</h3>
-            <p className="text-[10px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+            <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">{fmt(balanceSheet.totalLiabilities)}</h3>
+            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
               Suppliers, Wages & Tax
             </p>
           </div>
@@ -343,14 +343,14 @@ export const BalanceSheetReport = () => {
 
         <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Owner's Equity</span>
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Owner's Equity</span>
             <div className="p-1.5 rounded-lg bg-emerald-50 dark:bg-neutral-900 text-emerald-600 dark:text-emerald-400">
               <TrendingUp className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="mt-1">
-            <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">{fmt(balanceSheet.totalEquity)}</h3>
-            <p className="text-[10px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+            <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">{fmt(balanceSheet.totalEquity)}</h3>
+            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
               Cumulative net business worth
             </p>
           </div>
@@ -358,14 +358,14 @@ export const BalanceSheetReport = () => {
 
         <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Working Capital</span>
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Working Capital</span>
             <div className="p-1.5 rounded-lg bg-indigo-50 dark:bg-neutral-900 text-indigo-600 dark:text-indigo-400">
               <Wallet className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="mt-1">
-            <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">{fmt(workingCapital)}</h3>
-            <p className="text-[10px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+            <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">{fmt(workingCapital)}</h3>
+            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
               Current ratio: {currentRatio}
             </p>
           </div>
@@ -377,17 +377,17 @@ export const BalanceSheetReport = () => {
         {/* ASSETS COLUMN */}
         <div className="space-y-4">
           <div className="flex items-center justify-between border-b-2 border-indigo-500 pb-2">
-            <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Wallet className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
               1. OPERATIONAL ASSETS
             </h3>
-            <span className="text-sm font-extrabold text-indigo-600 dark:text-indigo-400">{fmt(balanceSheet.totalAssets)}</span>
+            <span className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">{fmt(balanceSheet.totalAssets)}</span>
           </div>
 
           {/* Current Assets Card */}
           <Card className="border-l-4 border-l-indigo-500" noPadding>
             <div className="px-5 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
-              <span className="text-xs font-extrabold uppercase text-slate-700 dark:text-slate-300">Real Cash, Stock & Receivables</span>
+              <span className="text-xs font-semibold uppercase text-slate-700 dark:text-slate-300">Real Cash, Stock & Receivables</span>
               <span className="text-xs font-bold text-slate-900 dark:text-white">{fmt(balanceSheet.totalAssets)}</span>
             </div>
             <div className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs">
@@ -406,7 +406,7 @@ export const BalanceSheetReport = () => {
               <div className="px-5 py-2.5 flex justify-between items-center">
                 <div>
                   <span className="text-slate-600 dark:text-slate-400 block">Accounts Receivable (Debtors)</span>
-                  <span className="text-[10px] text-slate-400">Receivable from credit customers ({customers.length} profiles)</span>
+                  <span className="text-[11px] text-slate-400">Receivable from credit customers ({customers.length} profiles)</span>
                 </div>
                 <span className="font-semibold text-slate-900 dark:text-white">{fmt(balanceSheet.assets.accountsReceivable)}</span>
               </div>
@@ -427,39 +427,39 @@ export const BalanceSheetReport = () => {
 
           {/* Total Assets Summary Banner */}
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-neutral-900 border border-slate-200/80 dark:border-neutral-800 flex justify-between items-center">
-            <span className="text-xs sm:text-sm font-black text-slate-800 dark:text-neutral-200 uppercase tracking-wide">GRAND TOTAL REAL ASSETS</span>
-            <span className="text-base font-black text-indigo-600 dark:text-indigo-400">{fmt(balanceSheet.totalAssets)}</span>
+            <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-neutral-200 uppercase tracking-wide">GRAND TOTAL REAL ASSETS</span>
+            <span className="text-base font-bold text-indigo-600 dark:text-indigo-400">{fmt(balanceSheet.totalAssets)}</span>
           </div>
         </div>
 
         {/* LIABILITIES & EQUITY COLUMN */}
         <div className="space-y-4">
           <div className="flex items-center justify-between border-b-2 border-rose-500 pb-2">
-            <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Building className="w-5 h-5 text-rose-600 dark:text-rose-400" />
               2. LIABILITIES & EQUITY
             </h3>
-            <span className="text-sm font-extrabold text-rose-600 dark:text-rose-400">{fmt(balanceSheet.totalLiabAndEquity)}</span>
+            <span className="text-sm font-semibold text-rose-600 dark:text-rose-400">{fmt(balanceSheet.totalLiabAndEquity)}</span>
           </div>
 
           {/* Current Liabilities Card */}
           <Card className="border-l-4 border-l-rose-500" noPadding>
             <div className="px-5 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
-              <span className="text-xs font-extrabold uppercase text-slate-700 dark:text-slate-300">Real Liabilities & Payables</span>
+              <span className="text-xs font-semibold uppercase text-slate-700 dark:text-slate-300">Real Liabilities & Payables</span>
               <span className="text-xs font-bold text-rose-600 dark:text-rose-400">{fmt(balanceSheet.totalLiabilities)}</span>
             </div>
             <div className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs">
               <div className="px-5 py-2.5 flex justify-between items-center">
                 <div>
                   <span className="text-slate-600 dark:text-slate-400 block">Accounts Payable (Trade Creditors)</span>
-                  <span className="text-[10px] text-slate-400">Payable to ingredient suppliers ({suppliers.length} vendors)</span>
+                  <span className="text-[11px] text-slate-400">Payable to ingredient suppliers ({suppliers.length} vendors)</span>
                 </div>
                 <span className="font-semibold text-rose-600 dark:text-rose-400">{fmt(balanceSheet.liabilities.accountsPayable)}</span>
               </div>
               <div className="px-5 py-2.5 flex justify-between items-center">
                 <div>
                   <span className="text-slate-600 dark:text-slate-400 block">Salaries & Wages Payable</span>
-                  <span className="text-[10px] text-slate-400">Accrued pending wages owed to kitchen staff</span>
+                  <span className="text-[11px] text-slate-400">Accrued pending wages owed to kitchen staff</span>
                 </div>
                 <span className="font-semibold text-rose-600 dark:text-rose-400">{fmt(balanceSheet.liabilities.salariesPayable)}</span>
               </div>
@@ -477,14 +477,14 @@ export const BalanceSheetReport = () => {
           {/* Owner Equity Card */}
           <Card className="border-l-4 border-l-emerald-500" noPadding>
             <div className="px-5 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
-              <span className="text-xs font-extrabold uppercase text-slate-700 dark:text-slate-300">Real Owner Equity & Accumulated Profit</span>
+              <span className="text-xs font-semibold uppercase text-slate-700 dark:text-slate-300">Real Owner Equity & Accumulated Profit</span>
               <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">{fmt(balanceSheet.totalEquity)}</span>
             </div>
             <div className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs">
               <div className="px-5 py-2.5 flex justify-between items-center">
                 <div>
                   <span className="text-slate-600 dark:text-slate-400 block">Retained Earnings (Accumulated Net Profit)</span>
-                  <span className="text-[10px] text-slate-400">Total cumulative net business earnings (Revenue - Purchases - Expenses)</span>
+                  <span className="text-[11px] text-slate-400">Total cumulative net business earnings (Revenue - Purchases - Expenses)</span>
                 </div>
                 <span className={`font-semibold ${balanceSheet.equity.retainedEarnings >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                   {fmt(balanceSheet.equity.retainedEarnings)}
@@ -492,7 +492,7 @@ export const BalanceSheetReport = () => {
               </div>
               {balanceSheet.equity.partnersEquity?.length > 0 && (
                 <div className="bg-slate-50/70 dark:bg-neutral-900/40 px-5 py-3 space-y-2">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
                     Partner Capital & Undrawn Balances
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -502,10 +502,10 @@ export const BalanceSheetReport = () => {
                           <span>{p.name}</span>
                           <span className="text-indigo-600 dark:text-indigo-400">{p.percentage}%</span>
                         </div>
-                        <div className="text-sm font-black text-emerald-600 dark:text-emerald-400 mt-1">
+                        <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-1">
                           {fmt(p.balance)}
                         </div>
-                        <div className="text-[10px] text-slate-400 mt-0.5">
+                        <div className="text-[11px] text-slate-400 mt-0.5">
                           Allocated: {fmt(p.allocatedProfit)}
                         </div>
                       </div>
@@ -522,8 +522,8 @@ export const BalanceSheetReport = () => {
 
           {/* Total Liabilities & Equity Banner */}
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-neutral-900 border border-slate-200/80 dark:border-neutral-800 flex justify-between items-center">
-            <span className="text-xs sm:text-sm font-black text-slate-800 dark:text-neutral-200 uppercase tracking-wide">TOTAL LIABILITIES & EQUITY</span>
-            <span className="text-base font-black text-slate-900 dark:text-white">{fmt(balanceSheet.totalLiabAndEquity)}</span>
+            <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-neutral-200 uppercase tracking-wide">TOTAL LIABILITIES & EQUITY</span>
+            <span className="text-base font-bold text-slate-900 dark:text-white">{fmt(balanceSheet.totalLiabAndEquity)}</span>
           </div>
         </div>
       </div>

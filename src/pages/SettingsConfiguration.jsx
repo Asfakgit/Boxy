@@ -142,7 +142,7 @@ export const SettingsConfiguration = () => {
     <div className="space-y-8 animate-fadeIn max-w-4xl mx-auto">
       {/* Page Title */}
       <div>
-        <h2 className="text-2xl font-black text-slate-900 dark:text-white">Settings</h2>
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Settings</h2>
         <p className="text-xs text-slate-500 dark:text-slate-400">
           Cloud database synchronization, kitchen branding, and system preferences
         </p>
@@ -152,7 +152,7 @@ export const SettingsConfiguration = () => {
       <Card
         title="Database Synchronization"
         subtitle="Automatic cloud synchronization for POS orders, kitchen stock, and cash flow"
-        className="border-indigo-500/30 bg-gradient-to-br from-indigo-50/30 via-white to-white dark:from-indigo-950/20 dark:via-slate-900 dark:to-slate-900"
+        className="border-indigo-200 dark:border-indigo-900/60"
       >
         <div className="pt-2">
           <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-xs">
@@ -162,7 +162,7 @@ export const SettingsConfiguration = () => {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h4 className="font-extrabold text-sm text-slate-900 dark:text-white">
+                  <h4 className="font-semibold text-sm text-slate-900 dark:text-white">
                     Cloud Database
                   </h4>
                   <Badge variant="success">
@@ -226,7 +226,7 @@ export const SettingsConfiguration = () => {
                 className="w-16 h-16 rounded-2xl object-cover ring-2 ring-amber-400/50 shadow-md shadow-amber-500/20 shrink-0 bg-slate-900"
               />
               <div>
-                <h4 className="font-extrabold text-sm text-slate-900 dark:text-white">Official Brand Logo</h4>
+                <h4 className="font-semibold text-sm text-slate-900 dark:text-white">Official Brand Logo</h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Appears on Sidebar, POS Receipts, Order Invoices, Login screen, and Dashboard.
                 </p>
@@ -282,7 +282,7 @@ export const SettingsConfiguration = () => {
                 value={currencySymbol}
                 onChange={(e) => setCurrencySymbol(e.target.value)}
                 placeholder="₹"
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-black text-indigo-600"
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-indigo-600"
               />
             </div>
           </div>
@@ -328,11 +328,11 @@ export const SettingsConfiguration = () => {
           {/* Active User Pill */}
           <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-black text-sm uppercase">
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm uppercase">
                 {currentUser?.username?.[0] || 'A'}
               </div>
               <div>
-                <span className="font-extrabold text-sm text-slate-900 dark:text-white block">
+                <span className="font-semibold text-sm text-slate-900 dark:text-white block">
                   {currentUser?.name || currentUser?.username}
                 </span>
                 <span className="text-xs text-slate-500 font-medium">

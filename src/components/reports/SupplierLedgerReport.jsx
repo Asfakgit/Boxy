@@ -247,7 +247,7 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
       <div className="bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
         {/* Search Input & Dropdown Picker */}
         <div className="relative">
-          <label className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5 block">
+          <label className="text-[11px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5 block">
             Search & Isolate Supplier Profile:
           </label>
           <div className="relative">
@@ -271,7 +271,7 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
 
           {/* Autocomplete Dropdown */}
           {searchQuery && matchingSuppliers.length > 0 && (
-            <div className="absolute z-30 left-0 right-0 mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden max-h-64 overflow-y-auto">
+            <div className="absolute z-30 left-0 right-0 mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-md overflow-hidden max-h-64 overflow-y-auto">
               <div className="p-2 border-b border-slate-100 dark:border-slate-800 text-[11px] font-bold text-slate-400 uppercase">
                 Matching Vendors ({matchingSuppliers.length})
               </div>
@@ -296,10 +296,10 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="text-xs font-black text-rose-600 dark:text-rose-400 block">
+                    <span className="text-xs font-bold text-rose-600 dark:text-rose-400 block">
                       {fmt(s.outstandingBalance)}
                     </span>
-                    <span className="text-[10px] text-slate-400 font-medium">Payable Due</span>
+                    <span className="text-[11px] text-slate-400 font-medium">Payable Due</span>
                   </div>
                 </button>
               ))}
@@ -310,7 +310,7 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
         {/* Swipeable Quick-Isolate Vendor Chips (Mobile-First) */}
         {suppliers.length > 0 && (
           <div className="space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
               Quick Pick Vendor:
             </span>
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
@@ -329,14 +329,14 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
                         : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-300'
                     }`}
                   >
-                    <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
+                    <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${
                       isSelected ? 'bg-white text-amber-600' : 'bg-amber-100 dark:bg-amber-900 text-amber-600 dark:text-amber-300'
                     }`}>
                       <Building2 className="w-3 h-3" />
                     </span>
                     <span className="truncate max-w-[120px]">{s.name}</span>
                     {Number(s.outstandingBalance || 0) > 0 && (
-                      <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
+                      <span className={`text-[11px] px-1.5 py-0.2 rounded-full font-semibold ${
                         isSelected ? 'bg-amber-700 text-amber-100' : 'bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400'
                       }`}>
                         {fmt(s.outstandingBalance)}
@@ -353,7 +353,7 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
           <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
             <div>
-              <label className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1 block">
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1 block">
                 From:
               </label>
               <input
@@ -368,7 +368,7 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
             </div>
 
             <div>
-              <label className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1 block">
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1 block">
                 To:
               </label>
               <input
@@ -429,12 +429,12 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
         <div className="bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 rounded-2xl p-5 shadow-xs">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-amber-600 text-white flex items-center justify-center font-black text-xl shadow-md shadow-amber-600/30">
+              <div className="w-14 h-14 rounded-2xl bg-amber-600 text-white flex items-center justify-center font-bold text-xl shadow-md shadow-amber-600/30">
                 <Building2 className="w-7 h-7" />
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                     {selectedSupplier.name}
                   </h3>
                   <Badge variant="warning">Raw Materials Supplier</Badge>
@@ -476,29 +476,29 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
           {/* Financial Metrics Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-slate-200/60 dark:border-neutral-800">
             <div className="bg-slate-50 dark:bg-neutral-900 p-3 rounded-xl border border-slate-200/60 dark:border-neutral-800">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Opening Payable</span>
-              <span className="text-base font-black text-slate-700 dark:text-slate-300 mt-0.5 block">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Opening Payable</span>
+              <span className="text-base font-bold text-slate-700 dark:text-slate-300 mt-0.5 block">
                 {fmt(ledgerData.openingBalance)}
               </span>
             </div>
 
             <div className="bg-slate-50 dark:bg-neutral-900 p-3 rounded-xl border border-slate-200/60 dark:border-neutral-800">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Purchases in Period (+)</span>
-              <span className="text-base font-black text-rose-600 dark:text-rose-400 mt-0.5 block">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Purchases in Period (+)</span>
+              <span className="text-base font-bold text-rose-600 dark:text-rose-400 mt-0.5 block">
                 {fmt(ledgerData.totalPurchases)}
               </span>
             </div>
 
             <div className="bg-slate-50 dark:bg-neutral-900 p-3 rounded-xl border border-slate-200/60 dark:border-neutral-800">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Settled in Period (-)</span>
-              <span className="text-base font-black text-emerald-600 dark:text-emerald-400 mt-0.5 block">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Settled in Period (-)</span>
+              <span className="text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 block">
                 {fmt(ledgerData.totalPaid)}
               </span>
             </div>
 
             <div className="bg-slate-50 dark:bg-neutral-900 p-3 rounded-xl border border-slate-200/60 dark:border-neutral-800">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Net Payable Due</span>
-              <span className={`text-base font-black mt-0.5 block ${ledgerData.closingBalance > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Net Payable Due</span>
+              <span className={`text-base font-bold mt-0.5 block ${ledgerData.closingBalance > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                 {fmt(ledgerData.closingBalance)}
               </span>
             </div>
@@ -507,7 +507,7 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
       ) : (
         <div className="p-8 text-center bg-white dark:bg-neutral-950 rounded-2xl border border-slate-200 dark:border-neutral-800">
           <Building2 className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-          <h4 className="font-extrabold text-sm text-slate-700 dark:text-slate-200">No Supplier Profile Isolated</h4>
+          <h4 className="font-semibold text-sm text-slate-700 dark:text-slate-200">No Supplier Profile Isolated</h4>
           <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
             Use the search box above to isolate a vendor account and inspect all inward purchase bills, payments, and running payable balances.
           </p>
@@ -534,10 +534,10 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
             {/* Opening Balance Card */}
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800 flex justify-between items-center text-xs">
               <div>
-                <span className="font-extrabold text-slate-700 dark:text-slate-300 block">Opening Payable</span>
-                <span className="text-[10px] text-slate-400">Brought forward before {startDate}</span>
+                <span className="font-semibold text-slate-700 dark:text-slate-300 block">Opening Payable</span>
+                <span className="text-[11px] text-slate-400">Brought forward before {startDate}</span>
               </div>
-              <span className="font-black text-sm text-slate-900 dark:text-white">{fmt(ledgerData.openingBalance)}</span>
+              <span className="font-bold text-sm text-slate-900 dark:text-white">{fmt(ledgerData.openingBalance)}</span>
             </div>
 
             {ledgerData.transactions.length === 0 ? (
@@ -549,8 +549,8 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
                 <div key={idx} className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-black text-slate-900 dark:text-white">{tx.date}</span>
-                      <span className="font-mono text-[10px] text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">#{tx.reference}</span>
+                      <span className="font-bold text-slate-900 dark:text-white">{tx.date}</span>
+                      <span className="font-mono text-[11px] text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">#{tx.reference}</span>
                     </div>
                     <Badge variant={tx.purchaseAmount > 0 ? 'danger' : 'success'}>{tx.type}</Badge>
                   </div>
@@ -558,11 +558,11 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
                   <p className="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">{tx.notes}</p>
 
                   <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800/60 text-xs">
-                    <span className="text-[10px] text-slate-400 font-medium">{tx.paymentMethod}</span>
+                    <span className="text-[11px] text-slate-400 font-medium">{tx.paymentMethod}</span>
                     <div className="flex items-center gap-2">
                       {tx.purchaseAmount > 0 && <span className="font-bold text-rose-600 dark:text-rose-400">+{fmt(tx.purchaseAmount)}</span>}
                       {tx.paidAmount > 0 && <span className="font-bold text-emerald-600 dark:text-emerald-400">-{fmt(tx.paidAmount)}</span>}
-                      <span className="font-black text-slate-900 dark:text-white px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px]">
+                      <span className="font-bold text-slate-900 dark:text-white px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px]">
                         Payable: {fmt(tx.runningBalance)}
                       </span>
                     </div>
@@ -575,9 +575,9 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
             <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-900/60 flex justify-between items-center text-xs font-bold">
               <div>
                 <span className="text-slate-700 dark:text-slate-300 block">Closing Payable</span>
-                <span className="text-[10px] text-slate-400">As of {endDate}</span>
+                <span className="text-[11px] text-slate-400">As of {endDate}</span>
               </div>
-              <span className={`font-black text-sm ${ledgerData.closingBalance > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+              <span className={`font-bold text-sm ${ledgerData.closingBalance > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                 {fmt(ledgerData.closingBalance)}
               </span>
             </div>
@@ -586,7 +586,7 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
           {/* Desktop Tabular View (hidden on mobile) */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 uppercase text-[10px] font-black tracking-wider border-b border-slate-200/80 dark:border-slate-800">
+              <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200/80 dark:border-slate-800">
                 <tr>
                   <th className="py-3 px-4">Date</th>
                   <th className="py-3 px-4">PO / Ref #</th>
@@ -610,7 +610,7 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
                   <td className="py-3 px-4 text-slate-400">—</td>
                   <td className="py-3 px-4 text-right">—</td>
                   <td className="py-3 px-4 text-right">—</td>
-                  <td className="py-3 px-4 text-right font-black text-slate-900 dark:text-white">
+                  <td className="py-3 px-4 text-right font-bold text-slate-900 dark:text-white">
                     {fmt(ledgerData.openingBalance)}
                   </td>
                 </tr>
@@ -648,7 +648,7 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
                       <td className="py-3 px-4 text-right font-bold text-emerald-600 dark:text-emerald-400">
                         {tx.paidAmount > 0 ? fmt(tx.paidAmount) : '—'}
                       </td>
-                      <td className="py-3 px-4 text-right font-black text-slate-900 dark:text-white">
+                      <td className="py-3 px-4 text-right font-bold text-slate-900 dark:text-white">
                         {fmt(tx.runningBalance)}
                       </td>
                     </tr>
@@ -656,9 +656,9 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
                 )}
 
                 {/* Closing Balance Row */}
-                <tr className="bg-slate-100/70 dark:bg-slate-800/70 font-black text-slate-900 dark:text-white border-t-2 border-slate-300 dark:border-slate-700">
+                <tr className="bg-slate-100/70 dark:bg-slate-800/70 font-bold text-slate-900 dark:text-white border-t-2 border-slate-300 dark:border-slate-700">
                   <td className="py-3 px-4">{endDate}</td>
-                  <td className="py-3 px-4 uppercase text-[10px] tracking-wider text-slate-500">CLOSING TOTALS</td>
+                  <td className="py-3 px-4 uppercase text-[11px] tracking-wider text-slate-500">CLOSING TOTALS</td>
                   <td className="py-3 px-4">
                     <Badge variant={ledgerData.closingBalance > 0 ? 'warning' : 'success'}>Closing</Badge>
                   </td>

@@ -5,11 +5,12 @@
  * degrades to the normal browser behaviour when running on the web, so callers
  * never need to branch on platform themselves.
  */
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor, registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { Network } from '@capacitor/network';
+import { Keyboard } from '@capacitor/keyboard';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
 
@@ -17,6 +18,63 @@ import { SplashScreen } from '@capacitor/splash-screen';
 const BoxyPrint = registerPlugin('BoxyPrint');
 
 export const isNative = () => Capacitor.isNativePlatform();
+
+/* ------------------------------------------------------------------------ */
+/* Android hardware back button                                              */
+/* ------------------------------------------------------------------------ */
+
+// Stack of "close me" callbacks (open drawer, modal, dialog…). The most
+// recently opened overlay is closed first, like a native Android app.
+const backHandlers = [];
+
+/**
+ * Register a callback for the hardware back button while an overlay is open.
+ * Returns a function that unregisters it.
+ */
+export const pushBackHandler = (handler) => {
+  backHandlers.push(handler);
+  return () => {
+    const idx = backHandlers.lastIndexOf(handler);
+    if (idx !== -1) backHandlers.splice(idx, 1);
+  };
+};
+
+export const exitApp = () => {
+  if (isNative()) App.exitApp();
+};
+
+/* ------------------------------------------------------------------------ */
+/* System bars (status bar + gesture/navigation bar)                         */
+/* ------------------------------------------------------------------------ */
+
+/**
+ * Match the Android status/navigation bar icons to the app theme.
+ * `theme` is 'dark' or 'light'.
+ */
+export const setNativeTheme = async (theme) => {
+  if (typeof document !== 'undefined') {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff');
+  }
+  if (!isNative()) return;
+
+  const dark = theme === 'dark';
+  try {
+    // Light icons on dark backgrounds, dark icons on light backgrounds.
+    await SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light });
+  } catch { /* older shells */ }
+  try {
+    await StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light });
+    // Only honoured below Android 15; newer versions draw the app behind the bar.
+    await StatusBar.setBackgroundColor({ color: dark ? '#000000' : '#ffffff' });
+  } catch { /* status bar styling is cosmetic */ }
+};
+
+/** Hide the native splash screen once the first screen has rendered. */
+export const hideSplash = () => {
+  if (!isNative()) return;
+  SplashScreen.hide({ fadeOutDuration: 250 }).catch(() => {});
+};
 
 /* ------------------------------------------------------------------------ */
 /* App lifecycle                                                             */
@@ -64,19 +122,40 @@ export const openExternal = (url) => {
 
 let shellInitialised = false;
 
+const isEditable = (el) =>
+  !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+
 /**
- * One-time native shell setup: status bar, splash, hardware back button,
+ * One-time native shell setup: system bars, hardware back button, keyboard,
  * external links and connectivity events. No-op on the web.
  */
 export const initNativeShell = async () => {
   if (!isNative() || shellInitialised) return;
   shellInitialised = true;
+  document.documentElement.classList.add('is-native');
 
-  // Android hardware back: navigate back in-app, exit from the root screen.
+  // Android hardware back: close the top-most overlay first, then navigate
+  // back in-app, and exit only from the root screen.
   App.addListener('backButton', ({ canGoBack }) => {
+    const closeTopOverlay = backHandlers[backHandlers.length - 1];
+    if (closeTopOverlay) {
+      closeTopOverlay();
+      return;
+    }
     if (canGoBack && window.location.pathname !== '/') window.history.back();
     else App.exitApp();
   });
+
+  // On-screen keyboard: hide the bottom tab bar while typing (otherwise it
+  // rides up on top of the keyboard) and keep the focused field visible.
+  try {
+    Keyboard.addListener('keyboardWillShow', () => document.body.classList.add('keyboard-open'));
+    Keyboard.addListener('keyboardDidShow', () => {
+      const el = document.activeElement;
+      if (isEditable(el)) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+    Keyboard.addListener('keyboardWillHide', () => document.body.classList.remove('keyboard-open'));
+  } catch { /* keyboard plugin unavailable */ }
 
   // target="_blank" links would otherwise be swallowed by the WebView.
   document.addEventListener('click', (event) => {
@@ -96,13 +175,6 @@ export const initNativeShell = async () => {
     const { connected } = await Network.getStatus();
     if (!connected) window.dispatchEvent(new Event('offline'));
   } catch { /* ignore */ }
-
-  try {
-    await StatusBar.setStyle({ style: Style.Dark });
-    await StatusBar.setBackgroundColor({ color: '#000000' });
-  } catch { /* status bar styling is cosmetic */ }
-
-  try { await SplashScreen.hide(); } catch { /* ignore */ }
 };
 
 /* ------------------------------------------------------------------------ */
