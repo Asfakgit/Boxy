@@ -11,7 +11,8 @@ export const Button = ({
   icon: Icon,
   className = '',
   title = '',
-  fullWidth = false
+  fullWidth = false,
+  ...rest
 }) => {
   const baseStyles =
     'inline-flex items-center justify-center font-medium rounded-lg select-none transition-colors duration-150 ' +
@@ -35,6 +36,7 @@ export const Button = ({
 
   return (
     <button
+      {...rest}
       type={type}
       onClick={onClick}
       disabled={disabled || isLoading}

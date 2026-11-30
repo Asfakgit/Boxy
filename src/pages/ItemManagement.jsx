@@ -291,6 +291,15 @@ export const ItemManagement = () => {
     });
   }, [data?.products, data?.recipes, data?.rawMaterials]);
 
+  // Recipe cost per dish code, so a dish's cost price can come from its recipe.
+  const recipeCostByCode = useMemo(() => {
+    const map = new Map();
+    recipesList.forEach(r => {
+      if (r.hasRecipe) map.set(String(r.product.code || r.product.id || '').trim(), r);
+    });
+    return map;
+  }, [recipesList]);
+
   const configuredRecipesCount = useMemo(() => {
     return recipesList.filter(r => r.hasRecipe).length;
   }, [recipesList]);
@@ -601,8 +610,9 @@ export const ItemManagement = () => {
       }
 
       if (isProduct) {
+        const recipe = recipeCostByCode.get(String(payload.code || payload.id || '').trim());
         payload.sellingPrice = Number(payload.sellingPrice || 0);
-        payload.costPrice = Number(payload.costPrice || 0);
+        payload.costPrice = recipe ? recipe.totalCost : Number(payload.costPrice || 0);
         payload.currentStock = Number(payload.currentStock || 0);
         payload.minStock = Number(payload.minStock || 5);
         payload.unit = payload.unit || 'portion';
@@ -1829,17 +1839,64 @@ export const ItemManagement = () => {
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Cost Price ({currency})</label>
-                    <input
-                      type="number"
-                      step="any"
-                      value={editingItem.costPrice || ''}
-                      onChange={(e) => setEditingItem({ ...editingItem, costPrice: e.target.value })}
-                      placeholder="60.00"
-                      className="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold"
-                    />
-                  </div>
+                  {(() => {
+                    const dishCode = String(editingItem.code || editingItem.id || '').trim();
+                    const recipe = dishCode ? recipeCostByCode.get(dishCode) : null;
+                    const dish = dishCode ? (data?.products || []).find(p => String(p.code || p.id || '').trim() === dishCode) : null;
+                    const openRecipe = () => {
+                      if (!dish) return;
+                      setModalOpen(false);
+                      handleOpenRecipeModal(dish);
+                    };
+                    const cost = recipe ? recipe.totalCost : Number(editingItem.costPrice || 0);
+                    const price = Number(editingItem.sellingPrice || 0);
+                    const profit = price - cost;
+                    return (
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">Cost Price ({currency})</label>
+                          {recipe && (
+                            <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">From recipe</span>
+                          )}
+                        </div>
+                        <input
+                          type="number"
+                          step="any"
+                          value={recipe ? recipe.totalCost : (editingItem.costPrice || '')}
+                          onChange={(e) => setEditingItem({ ...editingItem, costPrice: e.target.value })}
+                          readOnly={Boolean(recipe)}
+                          aria-readonly={Boolean(recipe)}
+                          placeholder="60.00"
+                          className={`w-full px-3.5 py-2.5 text-sm border rounded-xl font-bold ${
+                            recipe
+                              ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/60 text-slate-900 dark:text-white cursor-not-allowed'
+                              : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+                          }`}
+                        />
+                        <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5">
+                          {recipe ? (
+                            <p>
+                              {recipe.ingredientCount} ingredient{recipe.ingredientCount === 1 ? '' : 's'} ·{' '}
+                              <button type="button" onClick={openRecipe} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                                View recipe
+                              </button>
+                            </p>
+                          ) : dish ? (
+                            <button type="button" onClick={openRecipe} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline text-left">
+                              Add recipe to calculate
+                            </button>
+                          ) : (
+                            <p>Save the dish, then add its recipe to calculate this.</p>
+                          )}
+                          {price > 0 && cost > 0 && (
+                            <p className={profit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
+                              Profit {formatMoney(profit, currency)} per {editingItem.unit || 'portion'} ({Math.round((profit / price) * 100)}%)
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })()}
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Status</label>
                     <select

@@ -13,7 +13,7 @@ import {
   Phone,
   MapPin,
   X,
-  DollarSign,
+  IndianRupee,
   Truck
 } from 'lucide-react';
 import { formatMoney } from '../../utils/format';
@@ -50,9 +50,9 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
     if (!searchQuery.trim()) return suppliers.slice(0, 8);
     const q = searchQuery.toLowerCase();
     return suppliers.filter(s =>
-      (s.name && s.name.toLowerCase().includes(q)) ||
-      (s.phone && s.phone.includes(q)) ||
-      (s.address && s.address.toLowerCase().includes(q)) ||
+      (s.name && String(s.name).toLowerCase().includes(q)) ||
+      (s.phone && String(s.phone).includes(q)) ||
+      (s.address && String(s.address).toLowerCase().includes(q)) ||
       (s.id && String(s.id).toLowerCase().includes(q))
     ).slice(0, 10);
   }, [suppliers, searchQuery]);
@@ -109,19 +109,19 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
     }
 
     const sId = String(selectedSupplier.id);
-    const sName = (selectedSupplier.name || '').toLowerCase();
+    const sName = String(selectedSupplier.name || '').toLowerCase();
 
     // Collect purchases for this supplier
     const rawPurchases = purchases.filter(p => {
       if (p.supplierId && String(p.supplierId) === sId) return true;
-      if (p.supplierName && p.supplierName.toLowerCase() === sName) return true;
+      if (p.supplierName && String(p.supplierName).toLowerCase() === sName) return true;
       return false;
     });
 
     // Collect supplier settlement transactions
     const rawTxns = transactions.filter(t => {
       const refMatch = t.reference && (t.reference === `SUP-${sId}` || t.reference === `SUP_${sId}`);
-      const partyMatch = t.partyName && (t.partyName.toLowerCase().includes(sName) || t.partyName.includes(`#${sId}`));
+      const partyMatch = t.partyName && (String(t.partyName).toLowerCase().includes(sName) || String(t.partyName).includes(`#${sId}`));
       const isSettlement = t.type === 'Supplier Settlement' || t.type === 'Supplier Payment';
       return (refMatch || (isSettlement && partyMatch));
     });
@@ -130,7 +130,7 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
 
     // Purchases events
     rawPurchases.forEach(p => {
-      const date = (p.date ? p.date.slice(0, 10) : todayStr);
+      const date = (p.date ? String(p.date).slice(0, 10) : todayStr);
       const billTotal = Number(p.totalAmount || 0);
       const amtPaid = Number(p.amountPaid !== undefined ? p.amountPaid : (p.paymentStatus === 'Paid' ? billTotal : 0));
       const itemsSummary = (p.items || []).map(i => `${i.quantity}x ${i.rawMaterialName || i.name}`).join(', ') || 'Restocking Inventory';
@@ -166,7 +166,7 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
 
     // Supplier settlements
     rawTxns.forEach(t => {
-      const date = (t.date ? t.date.slice(0, 10) : todayStr);
+      const date = (t.date ? String(t.date).slice(0, 10) : todayStr);
       allEvents.push({
         id: t.id || `SETTLE-${Date.now()}`,
         rawDate: t.date || date,
@@ -465,7 +465,7 @@ export const SupplierLedgerReport = ({ initialSupplierId = null }) => {
                   setPayAmount(String(ledgerData.closingBalance > 0 ? ledgerData.closingBalance : ''));
                   setPayModalOpen(true);
                 }}
-                icon={DollarSign}
+                icon={IndianRupee}
                 className="text-xs bg-amber-600 hover:bg-amber-700 shadow-sm"
               >
                 Record Vendor Payment

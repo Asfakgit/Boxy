@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { api, getDatabase, saveDatabase, flushOutbox, getPendingSyncCount, subscribeOutbox } from '../services/apiService';
+import { api, getDatabase, saveDatabase, flushOutbox, getPendingSyncCount, subscribeOutbox, getSaleItems, SALE_CANCELLED_TYPE } from '../services/apiService';
 import { onAppResume } from '../utils/nativeBridge';
 import { convertQuantity } from '../utils/unitConverter';
 
@@ -369,13 +369,30 @@ export const AppProvider = ({ children }) => {
         totalCost: Number(ing.totalCost || 0)
       }));
 
+      // The dish's cost price is the total cost of its recipe ingredients.
+      const recipeCost = Number(rows.reduce((sum, r) => sum + r.totalCost, 0).toFixed(2));
+      const matchesDish = (p) => String(p.code || p.id || '').trim() === codeStr;
+      const dish = (data?.products || []).find(matchesDish);
+      const updatedDish = dish && rows.length > 0 ? { ...dish, costPrice: recipeCost } : null;
+
       updateDb(prev => {
         const otherRecipes = (prev.recipes || []).filter(r => String(r.productCode).trim() !== codeStr);
         const nextRecipes = [...otherRecipes, ...rows];
-        return { ...prev, recipes: nextRecipes };
+        const nextProducts = updatedDish
+          ? (prev.products || []).map(p => (matchesDish(p) ? { ...p, costPrice: recipeCost } : p))
+          : prev.products;
+        return { ...prev, recipes: nextRecipes, products: nextProducts };
       });
 
-      showToast(`Recipe saved for "${productName}" (${rows.length} ingredients)!`, 'success');
+      showToast(`Recipe saved for "${productName}" · cost ${data?.settings?.currencySymbol || '₹'}${recipeCost}`, 'success');
+
+      if (updatedDish) {
+        try {
+          await api.saveRow('Products', updatedDish);
+        } catch (e) {
+          console.warn('Sync dish cost to cloud:', e);
+        }
+      }
 
       // Background sync to Google Sheets
       for (const row of rows) {
@@ -424,67 +441,136 @@ export const AppProvider = ({ children }) => {
     try {
       const sale = (data?.sales || []).find(s => s.invoiceNumber === invoiceNumber);
       if (!sale) throw new Error('Order not found');
+      if (sale.status === 'Cancelled') {
+        showToast(`Order #${invoiceNumber} is already cancelled`, 'info');
+        return;
+      }
 
-      updateDb(prev => {
-        let nextRawMaterials = [...(prev.rawMaterials || [])];
-        const allRecipes = prev.recipes || [];
-        const restockTxns = [];
+      const now = new Date().toISOString();
+      const allRecipes = data?.recipes || [];
+      const rawMaterials = data?.rawMaterials || [];
+      const products = data?.products || [];
+      const saleTotal = Number(sale.totalAmount || 0);
+      const method = String(sale.paymentMethod || 'Cash');
+      const isCredit = method.toLowerCase() === 'credit';
 
-        (sale.items || []).forEach(item => {
-          const pCode = String(item.productCode || item.code || item.id || '').trim();
-          const pName = String(item.productName || item.name || '').trim().toLowerCase();
-          const itemQty = Number(item.quantity || 1);
+      // Orders loaded from the Sheet only have the "2x Shawarma, 1x Mojito" summary.
+      const items = getSaleItems(sale);
 
-          const matchedIngredients = allRecipes.filter(r => 
-            (pCode && String(r.productCode).trim() === pCode) ||
-            (pName && String(r.productName || '').trim().toLowerCase() === pName)
-          );
+      // 1. Work out what goes back into stock.
+      const rmRestock = new Map();      // raw material id -> quantity to add back
+      const productRestock = new Map(); // product code -> quantity to add back
+      items.forEach(item => {
+        const pCode = String(item.productCode || item.code || item.id || '').trim();
+        const pName = String(item.productName || item.name || '').trim().toLowerCase();
+        const itemQty = Number(item.quantity || 1);
 
-          matchedIngredients.forEach(ing => {
-            const rmIdx = nextRawMaterials.findIndex(rm => 
-              String(rm.id) === String(ing.rawMaterialId) ||
-              String(rm.name).toLowerCase() === String(ing.rawMaterialName).toLowerCase()
-            );
-
-            if (rmIdx !== -1) {
-              const targetRm = nextRawMaterials[rmIdx];
-              const deductionPerUnit = convertQuantity(ing.quantity, ing.unit, targetRm.unit);
-              const totalRestock = Number((deductionPerUnit * itemQty).toFixed(4));
-              const currentStock = Number(targetRm.currentStock || 0);
-
-              nextRawMaterials[rmIdx] = {
-                ...targetRm,
-                currentStock: Number((currentStock + totalRestock).toFixed(4))
-              };
-
-              restockTxns.push({
-                id: `RESTOCK-${invoiceNumber}-${targetRm.id}`,
-                date: new Date().toISOString(),
-                flow: 'IN',
-                type: 'Recipe Restock',
-                partyName: `Cancelled Order #${invoiceNumber}`,
-                reference: invoiceNumber,
-                amount: Number((totalRestock * Number(targetRm.costPrice || 0)).toFixed(2)),
-                paymentMethod: 'Inventory Restock',
-                notes: `Restocked ${totalRestock} ${targetRm.unit} of ${targetRm.name} from cancelled order #${invoiceNumber}`
-              });
-            }
-          });
-        });
-
-        const nextSales = (prev.sales || []).map(s => 
-          s.invoiceNumber === invoiceNumber ? { ...s, status: 'Cancelled' } : s
+        const ingredients = allRecipes.filter(r =>
+          (pCode && String(r.productCode).trim() === pCode) ||
+          (pName && String(r.productName || '').trim().toLowerCase() === pName)
         );
 
+        if (ingredients.length > 0) {
+          ingredients.forEach(ing => {
+            const rm = rawMaterials.find(m =>
+              String(m.id) === String(ing.rawMaterialId) ||
+              String(m.name).toLowerCase() === String(ing.rawMaterialName).toLowerCase()
+            );
+            if (!rm) return;
+            const qty = Number((convertQuantity(ing.quantity, ing.unit, rm.unit) * itemQty).toFixed(4));
+            rmRestock.set(String(rm.id), Number(((rmRestock.get(String(rm.id)) || 0) + qty).toFixed(4)));
+          });
+          return;
+        }
+
+        // No recipe: the sale took the item from ready stock.
+        const product = products.find(p =>
+          (pCode && String(p.code).trim() === pCode) ||
+          (pName && String(p.name || '').trim().toLowerCase() === pName)
+        );
+        if (product && product.currentStock !== undefined && product.currentStock !== '') {
+          const code = String(product.code || product.id);
+          productRestock.set(code, (productRestock.get(code) || 0) + itemQty);
+        }
+      });
+
+      // 2. Credit orders added to the customer's due; take it off again.
+      const customer = isCredit
+        ? (data?.customers || []).find(c =>
+            (sale.customerId && String(c.id) === String(sale.customerId)) ||
+            String(c.shopName || c.name || '').trim().toLowerCase() === String(sale.customerName || '').trim().toLowerCase()
+          )
+        : null;
+      const updatedCustomer = customer
+        ? { ...customer, outstandingBalance: Math.max(0, Number((Number(customer.outstandingBalance || 0) - saleTotal).toFixed(2))) }
+        : null;
+
+      // 3. Reverse the money. This entry is also what marks the order as
+      //    cancelled when data is loaded back from the Sheet.
+      const cancelTxn = {
+        id: `CANCEL-${invoiceNumber}`,
+        date: now,
+        flow: 'OUT',
+        type: SALE_CANCELLED_TYPE,
+        partyName: sale.customerName || 'Walk-in Customer',
+        reference: invoiceNumber,
+        amount: saleTotal,
+        paymentMethod: method,
+        notes: isCredit
+          ? `Order #${invoiceNumber} cancelled. ₹${saleTotal} removed from customer's due.`
+          : `Order #${invoiceNumber} cancelled. ₹${saleTotal} refunded.`
+      };
+
+      const restockTxns = [...rmRestock].map(([rmId, qty]) => {
+        const rm = rawMaterials.find(m => String(m.id) === rmId);
         return {
-          ...prev,
-          sales: nextSales,
-          rawMaterials: nextRawMaterials,
-          transactions: [...(prev.transactions || []), ...restockTxns]
+          id: `RESTOCK-${invoiceNumber}-${rmId}`,
+          date: now,
+          flow: 'IN',
+          type: 'Recipe Restock',
+          partyName: `Cancelled Order #${invoiceNumber}`,
+          reference: invoiceNumber,
+          amount: Number((qty * Number(rm?.costPrice || 0)).toFixed(2)),
+          paymentMethod: 'Inventory Restock',
+          notes: `Restocked ${qty} ${rm?.unit || ''} of ${rm?.name || rmId} from cancelled order #${invoiceNumber}`
         };
       });
 
-      showToast(`Order #${invoiceNumber} cancelled & raw materials restored!`, 'success');
+      // 4. Update this device right away.
+      updateDb(prev => ({
+        ...prev,
+        sales: (prev.sales || []).map(s =>
+          s.invoiceNumber === invoiceNumber ? { ...s, status: 'Cancelled' } : s
+        ),
+        rawMaterials: (prev.rawMaterials || []).map(rm => {
+          const add = rmRestock.get(String(rm.id));
+          return add ? { ...rm, currentStock: Number((Number(rm.currentStock || 0) + add).toFixed(4)) } : rm;
+        }),
+        products: (prev.products || []).map(p => {
+          const add = productRestock.get(String(p.code || p.id));
+          return add ? { ...p, currentStock: Number(p.currentStock || 0) + add } : p;
+        }),
+        customers: updatedCustomer
+          ? (prev.customers || []).map(c => (String(c.id) === String(updatedCustomer.id) ? updatedCustomer : c))
+          : prev.customers,
+        transactions: [...(prev.transactions || []), cancelTxn, ...restockTxns]
+      }));
+
+      showToast(`Order #${invoiceNumber} cancelled & stock restored`, 'success');
+
+      // 5. Save to the Google Sheet (queued while offline).
+      const syncs = [
+        api.saveRow('Transactions', cancelTxn),
+        ...[...rmRestock].map(([rmId, qty]) =>
+          api.adjustStock({ itemId: rmId, delta: qty, type: 'rawMaterial', notes: `Cancelled order #${invoiceNumber}` })),
+        ...[...productRestock].map(([code, qty]) =>
+          api.adjustStock({ itemId: code, delta: qty, type: 'product', notes: `Cancelled order #${invoiceNumber}` })),
+        ...(updatedCustomer ? [api.saveRow('Customers', updatedCustomer)] : [])
+      ];
+      const results = await Promise.allSettled(syncs);
+      results.forEach(r => {
+        if (r.status === 'rejected') console.warn('Sync for cancelled order had an issue:', r.reason);
+      });
     } catch (err) {
       showToast('Error cancelling order: ' + err.message, 'error');
     } finally {

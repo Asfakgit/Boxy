@@ -1,9 +1,12 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { ThemeProvider } from './context/ThemeContext';
 import { AppProvider } from './context/AppContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { AdminLockProvider } from './context/AdminLockContext';
+import { AdminRoute } from './components/admin/AdminLock';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { Layout } from './components/layout/Layout';
 import { Login } from './pages/Login';
 
@@ -52,6 +55,7 @@ const PageLoader = () => (
 
 const AppContent = () => {
   const { isAuthenticated } = useAuth();
+  const location = useLocation();
 
   useEffect(() => {
     if (!isAuthenticated) return undefined;
@@ -67,23 +71,25 @@ const AppContent = () => {
 
   return (
     <Layout>
-      <Suspense fallback={<PageLoader />}>
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/pos" element={<POS />} />
-          <Route path="/orders" element={<OrdersHistory />} />
-          <Route path="/transactions" element={<TransactionsLedger />} />
-          <Route path="/items" element={<ItemManagement />} />
-          <Route path="/purchases" element={<PurchaseManagement />} />
-          <Route path="/customers" element={<CustomerManagement />} />
-          <Route path="/suppliers" element={<SupplierManagement />} />
-          <Route path="/partners" element={<PartnerManagement />} />
-          <Route path="/labour" element={<LabourManagement />} />
-          <Route path="/reports" element={<ReportingAnalytics />} />
-          <Route path="/settings" element={<SettingsConfiguration />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
+      <ErrorBoundary resetKey={location.pathname}>
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/pos" element={<POS />} />
+            <Route path="/orders" element={<OrdersHistory />} />
+            <Route path="/transactions" element={<AdminRoute><TransactionsLedger /></AdminRoute>} />
+            <Route path="/items" element={<ItemManagement />} />
+            <Route path="/purchases" element={<PurchaseManagement />} />
+            <Route path="/customers" element={<CustomerManagement />} />
+            <Route path="/suppliers" element={<SupplierManagement />} />
+            <Route path="/partners" element={<AdminRoute><PartnerManagement /></AdminRoute>} />
+            <Route path="/labour" element={<AdminRoute><LabourManagement /></AdminRoute>} />
+            <Route path="/reports" element={<AdminRoute><ReportingAnalytics /></AdminRoute>} />
+            <Route path="/settings" element={<AdminRoute><SettingsConfiguration /></AdminRoute>} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
     </Layout>
   );
 };
@@ -93,9 +99,11 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
         <AppProvider>
-          <Router>
-            <AppContent />
-          </Router>
+          <AdminLockProvider>
+            <Router>
+              <AppContent />
+            </Router>
+          </AdminLockProvider>
         </AppProvider>
       </AuthProvider>
     </ThemeProvider>

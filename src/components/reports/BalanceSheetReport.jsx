@@ -11,12 +11,72 @@ import {
   Download,
   TrendingUp,
   Wallet,
-  Building,
   CreditCard,
-  RefreshCw
+  RefreshCw,
+  Banknote
 } from 'lucide-react';
 import { formatMoney } from '../../utils/format';
 import { useCollections } from '../../hooks/useCollections';
+
+const TONES = {
+  indigo: { text: 'text-indigo-600 dark:text-indigo-400', bg: 'bg-indigo-50 dark:bg-neutral-900', line: 'border-indigo-500' },
+  rose: { text: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-neutral-900', line: 'border-rose-500' },
+  emerald: { text: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-neutral-900', line: 'border-emerald-500' },
+  slate: { text: 'text-slate-900 dark:text-white', bg: 'bg-slate-50 dark:bg-neutral-900', line: 'border-slate-400' },
+};
+
+const SummaryCard = ({ label, value, hint, icon: Icon, tone }) => (
+  <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 min-w-0">
+    <div className="flex items-center justify-between gap-2">
+      <span className="text-xs text-slate-500 dark:text-neutral-400 truncate">{label}</span>
+      <span className={`p-1.5 rounded-lg shrink-0 ${TONES[tone].bg} ${TONES[tone].text}`}>
+        <Icon className="w-3.5 h-3.5" />
+      </span>
+    </div>
+    <p className={`text-base sm:text-xl font-semibold mt-1 truncate ${tone === 'rose' ? TONES.rose.text : 'text-slate-900 dark:text-white'}`}>{value}</p>
+    <p className="text-[11px] text-slate-400 dark:text-neutral-500 truncate">{hint}</p>
+  </div>
+);
+
+const SectionTitle = ({ icon: Icon, title, total, tone }) => (
+  <div className={`flex items-center justify-between gap-3 border-b-2 pb-2 ${TONES[tone].line}`}>
+    <h3 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2 min-w-0">
+      <Icon className={`w-[18px] h-[18px] shrink-0 ${TONES[tone].text}`} />
+      <span className="truncate">{title}</span>
+    </h3>
+    <span className={`text-sm font-semibold shrink-0 ${TONES[tone].text}`}>{total}</span>
+  </div>
+);
+
+// tone: 'rose' always red, 'auto' green/red by sign; default neutral (red only when warnNegative and below zero).
+const Row = ({ label, hint, value, fmt, tone, hideIfZero = false, warnNegative = false }) => {
+  const num = Number(value || 0);
+  if (hideIfZero && Math.abs(num) < 0.005) return null;
+  let color = 'text-slate-900 dark:text-white';
+  if (tone === 'rose') color = TONES.rose.text;
+  else if (tone === 'auto') color = num >= 0 ? TONES.emerald.text : TONES.rose.text;
+  else if (warnNegative && num < 0) color = TONES.rose.text;
+  return (
+    <div className="px-4 py-2.5 flex justify-between items-center gap-3">
+      <div className="min-w-0">
+        <span className="text-slate-700 dark:text-neutral-300 block">{label}</span>
+        {hint && <span className="text-[11px] text-slate-400 dark:text-neutral-500 block">{hint}</span>}
+      </div>
+      <span className={`font-semibold shrink-0 ${color}`}>{fmt(num)}</span>
+    </div>
+  );
+};
+
+const TotalBar = ({ label, value, tone }) => (
+  <div className="px-4 py-3 rounded-xl bg-slate-50 dark:bg-neutral-900 border border-slate-200/80 dark:border-neutral-800 flex justify-between items-center gap-3">
+    <span className="text-sm font-semibold text-slate-800 dark:text-neutral-200">{label}</span>
+    <span className={`text-base font-semibold ${TONES[tone].text}`}>{value}</span>
+  </div>
+);
+
+// Ledger entries that record stock movement or credit, not money changing hands.
+const NON_MONEY_TYPES = new Set(['recipe consumption', 'recipe restock']);
+const NON_MONEY_METHODS = new Set(['raw inventory', 'inventory restock', 'credit']);
 
 export const BalanceSheetReport = () => {
   const { data, refreshData } = useApp();
@@ -33,20 +93,25 @@ export const BalanceSheetReport = () => {
     // Filter items up to asOfDate
     const isUpToDate = (dateStr) => {
       if (!dateStr) return true;
-      const itemDate = dateStr.slice(0, 10);
+      const itemDate = String(dateStr).slice(0, 10);
       return itemDate <= asOfDate;
     };
 
     // 1. ASSETS CALCULATION (100% Real Database Records)
     const filteredTxns = transactions.filter(t => isUpToDate(t.date));
 
-    // Cash and Bank Balances from Real Cash Flow Transactions
+    // Cash and bank from money that actually moved. Skipped: ingredient
+    // usage/restock entries (stock, not money) and credit sales (counted
+    // under "customers to collect from" until they pay).
     let cashInHand = 0;
     let bankBalances = 0;
 
     filteredTxns.forEach(t => {
+      const method = String(t.paymentMethod || 'Cash').toLowerCase();
+      const type = String(t.type || '').toLowerCase();
+      if (NON_MONEY_TYPES.has(type) || NON_MONEY_METHODS.has(method)) return;
       const amt = Number(t.amount || 0);
-      const isCash = (t.paymentMethod || 'Cash').toLowerCase() === 'cash';
+      const isCash = method === 'cash';
       if (t.flow === 'IN') {
         if (isCash) cashInHand += amt;
         else bankBalances += amt;
@@ -56,11 +121,7 @@ export const BalanceSheetReport = () => {
       }
     });
 
-    if (cashInHand < 0 && bankBalances > Math.abs(cashInHand)) {
-      bankBalances += cashInHand;
-      cashInHand = 0;
-    }
-    const totalCash = Math.max(0, cashInHand) + Math.max(0, bankBalances);
+    const totalCash = cashInHand + bankBalances;
 
     // Accounts Receivable (Real Customer Credit Dues)
     const accountsReceivable = customers.reduce((sum, c) => sum + Math.max(0, Number(c.outstandingBalance || 0)), 0);
@@ -125,9 +186,14 @@ export const BalanceSheetReport = () => {
       filterEndDate: asOfDate
     });
 
-    // Real Net Worth (Total Assets - Total Liabilities)
+    // Owners' share = everything the kitchen has minus everything it owes.
+    // Split into: profit so far, money partners took out, and the rest
+    // (money owners put in, opening balances, stock still unsold, etc.).
+    const partnerWithdrawalsTotal = (data?.partnerWithdrawals || [])
+      .filter(w => isUpToDate(w.date))
+      .reduce((sum, w) => sum + Number(w.amount || 0), 0);
     const totalEquity = totalAssets - totalLiabilities;
-    const initialCapital = totalEquity - retainedEarnings;
+    const initialCapital = totalEquity - retainedEarnings + partnerWithdrawalsTotal;
     const totalLiabAndEquity = totalLiabilities + totalEquity;
 
     return {
@@ -155,6 +221,7 @@ export const BalanceSheetReport = () => {
       equity: {
         initialCapital,
         retainedEarnings,
+        partnerWithdrawals: partnerWithdrawalsTotal,
         totalEquity,
         partnersEquity: (partnerSummary.partners || []).map(p => ({
           name: p.name,
@@ -203,12 +270,6 @@ export const BalanceSheetReport = () => {
     });
   };
 
-  // Solvency & Health Ratios
-  const workingCapital = balanceSheet.totalAssets - balanceSheet.totalLiabilities;
-  const currentRatio = balanceSheet.totalLiabilities > 0
-    ? (balanceSheet.totalAssets / balanceSheet.totalLiabilities).toFixed(2)
-    : 'Strong (No Debt)';
-
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Brand Header with Kitchen Logo */}
@@ -225,7 +286,7 @@ export const BalanceSheetReport = () => {
               {data?.settings?.companyName || 'Boxy Cloud Kitchen'}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Balance Sheet & Statement of Financial Position (100% Real Records)
+              Balance sheet · what the kitchen has, what it owes, and what's left for the owners
             </p>
           </div>
         </div>
@@ -309,222 +370,145 @@ export const BalanceSheetReport = () => {
         </div>
       </div>
 
-      {/* 4 Clean Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-        <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Assets</span>
-            <div className="p-1.5 rounded-lg bg-indigo-50 dark:bg-neutral-900 text-indigo-600 dark:text-indigo-400">
-              <Scale className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="mt-1">
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">{fmt(balanceSheet.totalAssets)}</h3>
-            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
-              Cash & Inventory at cost
-            </p>
-          </div>
-        </div>
-
-        <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Liabilities</span>
-            <div className="p-1.5 rounded-lg bg-rose-50 dark:bg-neutral-900 text-rose-600 dark:text-rose-400">
-              <CreditCard className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="mt-1">
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">{fmt(balanceSheet.totalLiabilities)}</h3>
-            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
-              Suppliers, Wages & Tax
-            </p>
-          </div>
-        </div>
-
-        <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Owner's Equity</span>
-            <div className="p-1.5 rounded-lg bg-emerald-50 dark:bg-neutral-900 text-emerald-600 dark:text-emerald-400">
-              <TrendingUp className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="mt-1">
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">{fmt(balanceSheet.totalEquity)}</h3>
-            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
-              Cumulative net business worth
-            </p>
-          </div>
-        </div>
-
-        <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Working Capital</span>
-            <div className="p-1.5 rounded-lg bg-indigo-50 dark:bg-neutral-900 text-indigo-600 dark:text-indigo-400">
-              <Wallet className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="mt-1">
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">{fmt(workingCapital)}</h3>
-            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
-              Current ratio: {currentRatio}
-            </p>
-          </div>
-        </div>
+      {/* Summary */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+        <SummaryCard label="Kitchen has" value={fmt(balanceSheet.totalAssets)} hint="Money, dues & stock" icon={Wallet} tone="indigo" />
+        <SummaryCard label="Kitchen owes" value={fmt(balanceSheet.totalLiabilities)} hint="Suppliers, wages & GST" icon={CreditCard} tone="rose" />
+        <SummaryCard
+          label="Owners' share"
+          value={fmt(balanceSheet.totalEquity)}
+          hint="Has minus owes"
+          icon={TrendingUp}
+          tone={balanceSheet.totalEquity >= 0 ? 'emerald' : 'rose'}
+        />
+        <SummaryCard
+          label="Money available"
+          value={fmt(balanceSheet.assets.totalCash)}
+          hint="Cash drawer + bank/UPI"
+          icon={Banknote}
+          tone={balanceSheet.assets.totalCash >= 0 ? 'indigo' : 'rose'}
+        />
       </div>
 
-      {/* Main Breakdown: Side-by-Side Real Balance Sheet */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* ASSETS COLUMN */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between border-b-2 border-indigo-500 pb-2">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Wallet className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-              1. OPERATIONAL ASSETS
-            </h3>
-            <span className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">{fmt(balanceSheet.totalAssets)}</span>
-          </div>
+      {balanceSheet.assets.totalCash < 0 && (
+        <p className="text-xs px-3 py-2 rounded-xl bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+          More money has gone out than came in on record. Add the cash and bank money the kitchen started with (or any money owners put in) so this shows the real amount.
+        </p>
+      )}
 
-          {/* Current Assets Card */}
-          <Card className="border-l-4 border-l-indigo-500" noPadding>
-            <div className="px-5 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
-              <span className="text-xs font-semibold uppercase text-slate-700 dark:text-slate-300">Real Cash, Stock & Receivables</span>
-              <span className="text-xs font-bold text-slate-900 dark:text-white">{fmt(balanceSheet.totalAssets)}</span>
-            </div>
-            <div className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs">
-              <div className="px-5 py-2.5 flex justify-between items-center">
-                <span className="text-slate-600 dark:text-slate-400">Cash in Hand (Physical Register)</span>
-                <span className="font-semibold text-slate-900 dark:text-white">{fmt(balanceSheet.assets.cashInHand)}</span>
-              </div>
-              <div className="px-5 py-2.5 flex justify-between items-center">
-                <span className="text-slate-600 dark:text-slate-400">Bank Accounts & Digital Float (UPI / Cards)</span>
-                <span className="font-semibold text-slate-900 dark:text-white">{fmt(balanceSheet.assets.bankBalances)}</span>
-              </div>
-              <div className="px-5 py-2.5 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/30 font-semibold">
-                <span className="text-slate-700 dark:text-slate-300">Total Cash & Cash Equivalents</span>
-                <span className="text-slate-900 dark:text-white">{fmt(balanceSheet.assets.totalCash)}</span>
-              </div>
-              <div className="px-5 py-2.5 flex justify-between items-center">
-                <div>
-                  <span className="text-slate-600 dark:text-slate-400 block">Accounts Receivable (Debtors)</span>
-                  <span className="text-[11px] text-slate-400">Receivable from credit customers ({customers.length} profiles)</span>
-                </div>
-                <span className="font-semibold text-slate-900 dark:text-white">{fmt(balanceSheet.assets.accountsReceivable)}</span>
-              </div>
-              <div className="px-5 py-2.5 flex justify-between items-center">
-                <span className="text-slate-600 dark:text-slate-400">Finished Goods Inventory</span>
-                <span className="font-semibold text-slate-900 dark:text-white">{fmt(balanceSheet.assets.productsInventory)}</span>
-              </div>
-              <div className="px-5 py-2.5 flex justify-between items-center">
-                <span className="text-slate-600 dark:text-slate-400">Kitchen Raw Materials Inventory</span>
-                <span className="font-semibold text-slate-900 dark:text-white">{fmt(balanceSheet.assets.rawMaterialsInventory)}</span>
-              </div>
-              <div className="px-5 py-2.5 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/30 font-semibold">
-                <span className="text-slate-700 dark:text-slate-300">Total Inventory at Cost</span>
-                <span className="text-slate-900 dark:text-white">{fmt(balanceSheet.assets.totalInventory)}</span>
-              </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+        {/* WHAT THE KITCHEN HAS */}
+        <div className="space-y-3">
+          <SectionTitle icon={Wallet} title="What the kitchen has" total={fmt(balanceSheet.totalAssets)} tone="indigo" />
+          <Card noPadding>
+            <div className="divide-y divide-slate-100 dark:divide-neutral-800 text-sm">
+              <Row label="Cash in the drawer" value={balanceSheet.assets.cashInHand} fmt={fmt} warnNegative />
+              <Row label="Bank & UPI / card" value={balanceSheet.assets.bankBalances} fmt={fmt} warnNegative />
+              <Row
+                label="Customers to collect from"
+                hint="Credit orders not paid yet"
+                value={balanceSheet.assets.accountsReceivable}
+                fmt={fmt}
+                hideIfZero
+              />
+              <Row
+                label="Ingredients in stock"
+                hint="Raw materials at purchase cost"
+                value={balanceSheet.assets.rawMaterialsInventory}
+                fmt={fmt}
+              />
+              <Row
+                label="Ready items in stock"
+                hint="Drinks, packed items, etc."
+                value={balanceSheet.assets.productsInventory}
+                fmt={fmt}
+                hideIfZero
+              />
             </div>
           </Card>
-
-          {/* Total Assets Summary Banner */}
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-neutral-900 border border-slate-200/80 dark:border-neutral-800 flex justify-between items-center">
-            <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-neutral-200 uppercase tracking-wide">GRAND TOTAL REAL ASSETS</span>
-            <span className="text-base font-bold text-indigo-600 dark:text-indigo-400">{fmt(balanceSheet.totalAssets)}</span>
-          </div>
+          <TotalBar label="Total the kitchen has" value={fmt(balanceSheet.totalAssets)} tone="indigo" />
         </div>
 
-        {/* LIABILITIES & EQUITY COLUMN */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between border-b-2 border-rose-500 pb-2">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Building className="w-5 h-5 text-rose-600 dark:text-rose-400" />
-              2. LIABILITIES & EQUITY
-            </h3>
-            <span className="text-sm font-semibold text-rose-600 dark:text-rose-400">{fmt(balanceSheet.totalLiabAndEquity)}</span>
-          </div>
-
-          {/* Current Liabilities Card */}
-          <Card className="border-l-4 border-l-rose-500" noPadding>
-            <div className="px-5 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
-              <span className="text-xs font-semibold uppercase text-slate-700 dark:text-slate-300">Real Liabilities & Payables</span>
-              <span className="text-xs font-bold text-rose-600 dark:text-rose-400">{fmt(balanceSheet.totalLiabilities)}</span>
-            </div>
-            <div className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs">
-              <div className="px-5 py-2.5 flex justify-between items-center">
-                <div>
-                  <span className="text-slate-600 dark:text-slate-400 block">Accounts Payable (Trade Creditors)</span>
-                  <span className="text-[11px] text-slate-400">Payable to ingredient suppliers ({suppliers.length} vendors)</span>
-                </div>
-                <span className="font-semibold text-rose-600 dark:text-rose-400">{fmt(balanceSheet.liabilities.accountsPayable)}</span>
-              </div>
-              <div className="px-5 py-2.5 flex justify-between items-center">
-                <div>
-                  <span className="text-slate-600 dark:text-slate-400 block">Salaries & Wages Payable</span>
-                  <span className="text-[11px] text-slate-400">Accrued pending wages owed to kitchen staff</span>
-                </div>
-                <span className="font-semibold text-rose-600 dark:text-rose-400">{fmt(balanceSheet.liabilities.salariesPayable)}</span>
-              </div>
-              <div className="px-5 py-2.5 flex justify-between items-center">
-                <span className="text-slate-600 dark:text-slate-400">Taxes & GST Output Payable</span>
-                <span className="font-semibold text-slate-900 dark:text-white">{fmt(balanceSheet.liabilities.taxPayable)}</span>
-              </div>
-              <div className="px-5 py-2.5 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/30 font-semibold">
-                <span className="text-slate-700 dark:text-slate-300">Total Recorded Liabilities</span>
-                <span className="text-rose-600 dark:text-rose-400">{fmt(balanceSheet.totalLiabilities)}</span>
-              </div>
-            </div>
-          </Card>
-
-          {/* Owner Equity Card */}
-          <Card className="border-l-4 border-l-emerald-500" noPadding>
-            <div className="px-5 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
-              <span className="text-xs font-semibold uppercase text-slate-700 dark:text-slate-300">Real Owner Equity & Accumulated Profit</span>
-              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">{fmt(balanceSheet.totalEquity)}</span>
-            </div>
-            <div className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs">
-              <div className="px-5 py-2.5 flex justify-between items-center">
-                <div>
-                  <span className="text-slate-600 dark:text-slate-400 block">Retained Earnings (Accumulated Net Profit)</span>
-                  <span className="text-[11px] text-slate-400">Total cumulative net business earnings (Revenue - Purchases - Expenses)</span>
-                </div>
-                <span className={`font-semibold ${balanceSheet.equity.retainedEarnings >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                  {fmt(balanceSheet.equity.retainedEarnings)}
-                </span>
-              </div>
-              {balanceSheet.equity.partnersEquity?.length > 0 && (
-                <div className="bg-slate-50/70 dark:bg-neutral-900/40 px-5 py-3 space-y-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
-                    Partner Capital & Undrawn Balances
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {balanceSheet.equity.partnersEquity.map((p, idx) => (
-                      <div key={idx} className="p-2.5 rounded-xl bg-white dark:bg-black border border-slate-200/80 dark:border-neutral-800 text-xs">
-                        <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-neutral-300">
-                          <span>{p.name}</span>
-                          <span className="text-indigo-600 dark:text-indigo-400">{p.percentage}%</span>
-                        </div>
-                        <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-1">
-                          {fmt(p.balance)}
-                        </div>
-                        <div className="text-[11px] text-slate-400 mt-0.5">
-                          Allocated: {fmt(p.allocatedProfit)}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+        {/* WHAT IT OWES + OWNERS' SHARE */}
+        <div className="space-y-3">
+          <SectionTitle icon={CreditCard} title="What the kitchen owes" total={fmt(balanceSheet.totalLiabilities)} tone="rose" />
+          <Card noPadding>
+            <div className="divide-y divide-slate-100 dark:divide-neutral-800 text-sm">
+              <Row
+                label="Suppliers to pay"
+                hint={`Unpaid ingredient bills · ${suppliers.length} supplier${suppliers.length === 1 ? '' : 's'}`}
+                value={balanceSheet.liabilities.accountsPayable}
+                fmt={fmt}
+                tone="rose"
+              />
+              <Row
+                label="Staff wages due"
+                hint="Earned by staff, not paid yet"
+                value={balanceSheet.liabilities.salariesPayable}
+                fmt={fmt}
+                tone="rose"
+              />
+              <Row
+                label="GST to pay"
+                hint="GST collected on bills, owed to the government"
+                value={balanceSheet.liabilities.taxPayable}
+                fmt={fmt}
+                tone="rose"
+                hideIfZero
+              />
+              {balanceSheet.totalLiabilities === 0 && (
+                <p className="px-4 py-3 text-xs text-emerald-600 dark:text-emerald-400">Nothing owed right now.</p>
               )}
-              <div className="px-5 py-2.5 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/30 font-semibold">
-                <span className="text-slate-700 dark:text-slate-300">Total Real Net Business Worth (Equity)</span>
-                <span className="text-emerald-600 dark:text-emerald-400">{fmt(balanceSheet.totalEquity)}</span>
-              </div>
             </div>
           </Card>
 
-          {/* Total Liabilities & Equity Banner */}
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-neutral-900 border border-slate-200/80 dark:border-neutral-800 flex justify-between items-center">
-            <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-neutral-200 uppercase tracking-wide">TOTAL LIABILITIES & EQUITY</span>
-            <span className="text-base font-bold text-slate-900 dark:text-white">{fmt(balanceSheet.totalLiabAndEquity)}</span>
-          </div>
+          <SectionTitle icon={Scale} title="Owners' share" total={fmt(balanceSheet.totalEquity)} tone="emerald" />
+          <Card noPadding>
+            <div className="divide-y divide-slate-100 dark:divide-neutral-800 text-sm">
+              <Row
+                label="Profit so far"
+                hint="Sales − purchases − expenses & salaries"
+                value={balanceSheet.equity.retainedEarnings}
+                fmt={fmt}
+                tone="auto"
+              />
+              <Row
+                label="Taken out by partners"
+                hint="Partner withdrawals"
+                value={-balanceSheet.equity.partnerWithdrawals}
+                fmt={fmt}
+                tone="auto"
+                hideIfZero
+              />
+              <Row
+                label="Owners' money & other"
+                hint="Money put in, opening balances, unsold stock"
+                value={balanceSheet.equity.initialCapital}
+                fmt={fmt}
+                hideIfZero
+              />
+            </div>
+
+            {balanceSheet.equity.partnersEquity?.length > 0 && (
+              <div className="border-t border-slate-100 dark:border-neutral-800 px-4 py-3 space-y-2">
+                <span className="text-[11px] font-medium text-slate-400 block">Each partner's share of profit (after withdrawals)</span>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {balanceSheet.equity.partnersEquity.map((p, idx) => (
+                    <div key={idx} className="p-2.5 rounded-xl bg-slate-50 dark:bg-neutral-900 text-xs min-w-0">
+                      <div className="flex items-center justify-between gap-1 text-slate-600 dark:text-neutral-300">
+                        <span className="truncate">{p.name}</span>
+                        <span className="text-indigo-600 dark:text-indigo-400 shrink-0">{p.percentage}%</span>
+                      </div>
+                      <div className={`text-sm font-semibold mt-1 ${Number(p.balance) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                        {fmt(p.balance)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </Card>
+          <TotalBar label="Owes + owners' share" value={fmt(balanceSheet.totalLiabAndEquity)} tone="slate" />
         </div>
       </div>
     </div>

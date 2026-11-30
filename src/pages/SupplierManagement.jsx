@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
 import { Table } from '../components/ui/Table';
-import { Building2, Plus, Edit2, Trash2, Phone, MapPin, DollarSign, FileText } from 'lucide-react';
+import { Building2, Plus, Edit2, Trash2, Phone, MapPin, IndianRupee, FileText } from 'lucide-react';
 import { formatMoney } from '../utils/format';
 import { useCollections } from '../hooks/useCollections';
 
@@ -226,7 +226,7 @@ export const SupplierManagement = () => {
             <h3 className="text-lg sm:text-xl font-bold text-amber-600 mt-0.5">{fmt(totalPayables)}</h3>
           </div>
           <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center shrink-0">
-            <DollarSign className="w-4 h-4" />
+            <IndianRupee className="w-4 h-4" />
           </div>
         </div>
       </div>

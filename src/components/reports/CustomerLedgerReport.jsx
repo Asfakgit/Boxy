@@ -14,7 +14,7 @@ import {
   MapPin,
   CreditCard,
   X,
-  DollarSign
+  IndianRupee
 } from 'lucide-react';
 import { formatMoney } from '../../utils/format';
 import { useCollections } from '../../hooks/useCollections';
@@ -50,9 +50,9 @@ export const CustomerLedgerReport = ({ initialCustomerId = null }) => {
     if (!searchQuery.trim()) return customers.slice(0, 8);
     const q = searchQuery.toLowerCase();
     return customers.filter(c =>
-      (c.name && c.name.toLowerCase().includes(q)) ||
-      (c.shopName && c.shopName.toLowerCase().includes(q)) ||
-      (c.phone && c.phone.includes(q)) ||
+      (c.name && String(c.name).toLowerCase().includes(q)) ||
+      (c.shopName && String(c.shopName).toLowerCase().includes(q)) ||
+      (c.phone && String(c.phone).includes(q)) ||
       (c.id && String(c.id).toLowerCase().includes(q))
     ).slice(0, 10);
   }, [customers, searchQuery]);
@@ -110,14 +110,14 @@ export const CustomerLedgerReport = ({ initialCustomerId = null }) => {
     }
 
     const cId = String(selectedCustomer.id);
-    const cName = (selectedCustomer.name || '').toLowerCase();
-    const cShop = (selectedCustomer.shopName || '').toLowerCase();
+    const cName = String(selectedCustomer.name || '').toLowerCase();
+    const cShop = String(selectedCustomer.shopName || '').toLowerCase();
     const cPhone = String(selectedCustomer.phone || '').trim();
 
     // Collect all sales for this customer
     const rawSales = sales.filter(s => {
       if (s.customerId && String(s.customerId) === cId) return true;
-      if (s.customerName && (s.customerName.toLowerCase() === cName || s.customerName.toLowerCase() === cShop)) return true;
+      if (s.customerName && (String(s.customerName).toLowerCase() === cName || String(s.customerName).toLowerCase() === cShop)) return true;
       if (cPhone && s.customerPhone && String(s.customerPhone).trim() === cPhone) return true;
       return false;
     });
@@ -125,7 +125,7 @@ export const CustomerLedgerReport = ({ initialCustomerId = null }) => {
     // Collect settlement / payment transactions for this customer
     const rawTxns = transactions.filter(t => {
       const refMatch = t.reference && (t.reference === `CUST-${cId}` || t.reference === `CUST_${cId}`);
-      const partyMatch = t.partyName && (t.partyName.toLowerCase().includes(cName) || t.partyName.includes(`#${cId}`));
+      const partyMatch = t.partyName && (String(t.partyName).toLowerCase().includes(cName) || String(t.partyName).includes(`#${cId}`));
       const isSettlement = t.type === 'Customer Settlement' || t.type === 'Customer Payment';
       return (refMatch || (isSettlement && partyMatch));
     });
@@ -135,9 +135,9 @@ export const CustomerLedgerReport = ({ initialCustomerId = null }) => {
 
     // Sales events
     rawSales.forEach(s => {
-      const date = (s.date ? s.date.slice(0, 10) : todayStr);
+      const date = (s.date ? String(s.date).slice(0, 10) : todayStr);
       const invoiceAmt = Number(s.totalAmount || 0);
-      const isCredit = (s.paymentMethod || '').toLowerCase() === 'credit';
+      const isCredit = String(s.paymentMethod || '').toLowerCase() === 'credit';
       const itemsDesc = s.itemsSummary || (Array.isArray(s.items) ? s.items.map(i => `${i.quantity}x ${i.productName || i.name}`).join(', ') : 'POS Sale');
 
       // 1. Debit entry (charge to customer)
@@ -171,7 +171,7 @@ export const CustomerLedgerReport = ({ initialCustomerId = null }) => {
 
     // Customer settlements
     rawTxns.forEach(t => {
-      const date = (t.date ? t.date.slice(0, 10) : todayStr);
+      const date = (t.date ? String(t.date).slice(0, 10) : todayStr);
       allEvents.push({
         id: t.id || `SETTLE-${Date.now()}`,
         rawDate: t.date || date,
@@ -291,7 +291,7 @@ export const CustomerLedgerReport = ({ initialCustomerId = null }) => {
                 >
                   <div className="flex items-center gap-2.5">
                     <div className="w-7 h-7 rounded-lg bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs">
-                      {c.name ? c.name.charAt(0).toUpperCase() : 'C'}
+                      {c.name ? String(c.name).charAt(0).toUpperCase() : 'C'}
                     </div>
                     <div>
                       <span className="font-bold text-xs text-slate-900 dark:text-white block">
@@ -435,7 +435,7 @@ export const CustomerLedgerReport = ({ initialCustomerId = null }) => {
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xl shadow-md shadow-indigo-600/30">
-                {selectedCustomer.name.charAt(0).toUpperCase()}
+                {String(selectedCustomer.name).charAt(0).toUpperCase()}
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -470,7 +470,7 @@ export const CustomerLedgerReport = ({ initialCustomerId = null }) => {
                   setSettleAmount(String(ledgerData.closingBalance > 0 ? ledgerData.closingBalance : ''));
                   setSettleModalOpen(true);
                 }}
-                icon={DollarSign}
+                icon={IndianRupee}
                 className="text-xs bg-emerald-600 hover:bg-emerald-700 shadow-sm"
               >
                 Record Payment Received

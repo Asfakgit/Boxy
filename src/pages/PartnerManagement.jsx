@@ -19,7 +19,7 @@ import {
   TrendingUp,
   CreditCard,
   Wallet,
-  DollarSign,
+  IndianRupee,
   Plus,
   Calendar,
   Percent,
@@ -533,7 +533,7 @@ export const PartnerManagement = () => {
                   variant="primary"
                   size="sm"
                   onClick={() => openWithdrawModal(partner)}
-                  icon={DollarSign}
+                  icon={IndianRupee}
                   className="flex-1 text-xs bg-emerald-600 hover:bg-emerald-700 font-bold"
                 >
                   Withdraw

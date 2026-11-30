@@ -10,7 +10,7 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Download,
-  DollarSign,
+  IndianRupee,
   Plus,
   Scale
 } from 'lucide-react';
@@ -213,7 +213,7 @@ export const TransactionsLedger = () => {
             </h3>
           </div>
           <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 flex items-center justify-center shrink-0">
-            <DollarSign className="w-4 h-4" />
+            <IndianRupee className="w-4 h-4" />
           </div>
         </div>
       </div>

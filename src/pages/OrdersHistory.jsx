@@ -12,21 +12,65 @@ import {
   Download,
   Eye,
   ExternalLink,
-  RotateCcw
+  RotateCcw,
+  Lock,
+  Trash2
 } from 'lucide-react';
+import { useAdminLock } from '../context/AdminLockContext';
 import { printOrderReceipt } from '../utils/receiptPrinter';
 import { shareBillAsPNGViaWhatsApp, downloadBillPNG } from '../utils/billImageUtils';
+import { WhatsAppShareDialog } from '../components/bill/WhatsAppShareDialog';
 import { exportOrdersPDF } from '../utils/pdfExportUtils';
 import { DEFAULT_SHEET_URL } from '../services/apiService';
 import { formatMoney } from '../utils/format';
 import { useCollections } from '../hooks/useCollections';
 
 export const OrdersHistory = () => {
-  const { data, showToast, refundAndRestockOrder, showConfirmDialog } = useApp();
+  const { data, showToast, refundAndRestockOrder, showConfirmDialog, deleteItem } = useApp();
+  const { isUnlocked: adminUnlocked, requestUnlock } = useAdminLock();
+
+  // Cancelling an order gives money back and changes stock, so only an admin can do it.
+  const askCancelOrder = (order, afterCancel) => {
+    requestUnlock(() => {
+      showConfirmDialog({
+        title: 'Cancel Order & Restock',
+        itemName: `#${order.invoiceNumber}`,
+        message: `Cancel order #${order.invoiceNumber}? Its ingredients go back into stock and ₹${Number(order.totalAmount || 0).toFixed(2)} is recorded as refunded (or removed from the customer's due for credit orders).`,
+        type: 'danger',
+        confirmText: 'Yes, Cancel & Restock',
+        onConfirm: async () => {
+          await refundAndRestockOrder(order.invoiceNumber);
+          afterCancel?.();
+        }
+      });
+    });
+  };
+  const cancelTitle = adminUnlocked ? 'Cancel order & restock' : 'Cancel order (admin password needed)';
+
+  // Only cancelled orders can be removed: cancelling has already put the stock
+  // back and reversed the money, so removing the row leaves the books correct.
+  // The "Sale Cancelled" entry stays in Cash Flow as the record of what happened.
+  const askDeleteOrder = (order, afterDelete) => {
+    requestUnlock(() => {
+      showConfirmDialog({
+        title: 'Remove Order',
+        itemName: `#${order.invoiceNumber}`,
+        message: `Remove cancelled order #${order.invoiceNumber} from the list and the Google Sheet? This can't be undone.`,
+        type: 'delete',
+        confirmText: 'Yes, Remove',
+        onConfirm: async () => {
+          await deleteItem('Sales', order.invoiceNumber, `Order #${order.invoiceNumber}`);
+          afterDelete?.();
+        }
+      });
+    });
+  };
+  const deleteTitle = adminUnlocked ? 'Remove order' : 'Remove order (admin password needed)';
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
   const [filterPayment, setFilterPayment] = useState('ALL');
   const [isSharingPNG, setIsSharingPNG] = useState(false);
+  const [desktopShare, setDesktopShare] = useState(null);
   const [isDownloadingPNG, setIsDownloadingPNG] = useState(false);
 
   const currency = data?.settings?.currencySymbol || '₹';
@@ -35,9 +79,11 @@ export const OrdersHistory = () => {
   const { sales } = useCollections();
   const filteredSales = filterPayment === 'ALL' ? sales : sales.filter(s => s.paymentMethod === filterPayment);
 
-  const totalSalesRevenue = sales.reduce((sum, s) => sum + Number(s.totalAmount || 0), 0);
-  const totalGrossProfit = sales.reduce((sum, s) => sum + Number(s.grossProfit || 0), 0);
-  const avgOrderValue = sales.length > 0 ? totalSalesRevenue / sales.length : 0;
+  // Cancelled orders stay in the list but don't count as sales.
+  const activeSales = sales.filter(s => s.status !== 'Cancelled');
+  const totalSalesRevenue = activeSales.reduce((sum, s) => sum + Number(s.totalAmount || 0), 0);
+  const totalGrossProfit = activeSales.reduce((sum, s) => sum + Number(s.grossProfit || 0), 0);
+  const avgOrderValue = activeSales.length > 0 ? totalSalesRevenue / activeSales.length : 0;
 
   const handleOpenReceipt = (order) => {
     setSelectedOrder(order);
@@ -49,8 +95,10 @@ export const OrdersHistory = () => {
     if (!targetOrder) return;
     setIsSharingPNG(true);
     try {
-      const res = await shareBillAsPNGViaWhatsApp(targetOrder, data?.settings, 'printable-receipt-history');
-      if (res?.message) {
+      const res = await shareBillAsPNGViaWhatsApp(targetOrder, data?.settings, { customers: data?.customers });
+      if (res?.needsDesktopStep) {
+        setDesktopShare(res);
+      } else if (res?.message) {
         showToast(res.message, res.success ? 'success' : 'info');
       }
     } catch (err) {
@@ -191,20 +239,30 @@ export const OrdersHistory = () => {
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => {
-                showConfirmDialog({
-                  title: 'Cancel Order & Restock Raw Materials',
-                  itemName: `#${r.invoiceNumber}`,
-                  message: `Are you sure you want to cancel order #${r.invoiceNumber}? All raw materials consumed by this recipe will be automatically restored back to kitchen inventory.`,
-                  type: 'danger',
-                  confirmText: 'Yes, Cancel & Restock',
-                  onConfirm: () => refundAndRestockOrder(r.invoiceNumber)
-                });
-              }}
-              className="text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1.5"
-              title="Cancel Order & Restock Raw Materials"
+              onClick={() => askCancelOrder(r)}
+              className="relative text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1.5"
+              title={cancelTitle}
+              aria-label={cancelTitle}
             >
               <RotateCcw className="w-4 h-4" />
+              {!adminUnlocked && (
+                <Lock className="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 text-slate-400 dark:text-neutral-500" aria-hidden="true" />
+              )}
+            </Button>
+          )}
+          {r.status === 'Cancelled' && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => askDeleteOrder(r)}
+              className="relative text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1.5"
+              title={deleteTitle}
+              aria-label={deleteTitle}
+            >
+              <Trash2 className="w-4 h-4" />
+              {!adminUnlocked && (
+                <Lock className="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 text-slate-400 dark:text-neutral-500" aria-hidden="true" />
+              )}
             </Button>
           )}
         </div>
@@ -402,23 +460,24 @@ export const OrdersHistory = () => {
                   <Button
                     size="sm"
                     variant="outline"
-                    icon={RotateCcw}
-                    onClick={() => {
-                    showConfirmDialog({
-                      title: 'Cancel Order & Restock Raw Materials',
-                      itemName: `#${selectedOrder.invoiceNumber}`,
-                      message: `Are you sure you want to cancel order #${selectedOrder.invoiceNumber}? All raw materials consumed by this recipe will be automatically restored back to kitchen inventory.`,
-                      type: 'danger',
-                      confirmText: 'Yes, Cancel & Restock',
-                      onConfirm: async () => {
-                        await refundAndRestockOrder(selectedOrder.invoiceNumber);
-                        setReceiptModalOpen(false);
-                      }
-                    });
-                  }}
+                    icon={adminUnlocked ? RotateCcw : Lock}
+                    title={cancelTitle}
+                    onClick={() => askCancelOrder(selectedOrder, () => setReceiptModalOpen(false))}
                   className="text-rose-600 border-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                 >
                   Cancel & Restock
+                </Button>
+              )}
+              {selectedOrder.status === 'Cancelled' && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  icon={adminUnlocked ? Trash2 : Lock}
+                  title={deleteTitle}
+                  onClick={() => askDeleteOrder(selectedOrder, () => setReceiptModalOpen(false))}
+                  className="text-rose-600 border-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                >
+                  Remove Order
                 </Button>
               )}
               <Button size="sm" variant="secondary" onClick={() => setReceiptModalOpen(false)}>
@@ -429,6 +488,7 @@ export const OrdersHistory = () => {
         </div>
       </Modal>
       )}
+      <WhatsAppShareDialog share={desktopShare} onClose={() => setDesktopShare(null)} />
     </div>
   );
 };

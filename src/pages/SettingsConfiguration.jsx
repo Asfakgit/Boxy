@@ -31,7 +31,8 @@ export const SettingsConfiguration = () => {
 
   // Settings State
   const [logo, setLogo] = useState(data?.settings?.logo || '/logo.jpg');
-  const [currencySymbol, setCurrencySymbol] = useState(data?.settings?.currencySymbol || '₹');
+  // Boxy always uses Indian Rupees.
+  const currencySymbol = '₹';
   const [taxRate, setTaxRate] = useState(String(data?.settings?.taxRate ?? '0'));
   const [companyName, setCompanyName] = useState(data?.settings?.companyName || 'Boxy Cloud Kitchen');
   const [invoiceFooter, setInvoiceFooter] = useState(
@@ -275,14 +276,13 @@ export const SettingsConfiguration = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Currency Symbol *</label>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Currency</label>
               <input
                 type="text"
-                required
-                value={currencySymbol}
-                onChange={(e) => setCurrencySymbol(e.target.value)}
-                placeholder="₹"
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-indigo-600"
+                value="₹ Indian Rupee (INR)"
+                readOnly
+                aria-readonly="true"
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-500 dark:text-slate-400 cursor-not-allowed"
               />
             </div>
           </div>

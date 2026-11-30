@@ -1,4 +1,4 @@
-import { isNative, saveFile, shareFileNative, openExternal } from './nativeBridge';
+import { isNative, saveFile, shareFileNative } from './nativeBridge';
 /**
  * Bill / Receipt Image Generation & WhatsApp Sharing Utilities
  * Pure HTML5 Canvas implementation - 100% immune to modern CSS / Tailwind OKLCH parser issues.
@@ -37,6 +37,29 @@ const loadReceiptImage = (src) => {
 };
 
 /**
+ * Line items for a bill. Orders read back from the Sheet only keep the
+ * "5x Shawarma box, 1x Mojito" summary, without prices. A single-line order's
+ * price is exact (subtotal ÷ quantity); with several lines it's unknown and
+ * shown as "—" rather than a wrong ₹0.00.
+ */
+export const getBillItems = (order) => {
+  if (Array.isArray(order?.items) && order.items.length > 0) return order.items;
+  if (!order?.itemsSummary) return [];
+  const lines = String(order.itemsSummary).split(',').map(s => s.trim()).filter(Boolean).map(s => {
+    const match = s.match(/^(\d+(?:\.\d+)?)\s*x?\s*(.+)$/i);
+    return { productName: match ? match[2].trim() : s, quantity: match ? Number(match[1]) : 1, priceUnknown: true };
+  });
+  if (lines.length === 1) {
+    const subtotal = Number(order.subtotal) || (Number(order.totalAmount || 0) + Number(order.discount || 0));
+    if (subtotal > 0) {
+      const qty = lines[0].quantity || 1;
+      return [{ ...lines[0], priceUnknown: false, unitPrice: subtotal / qty, subtotal }];
+    }
+  }
+  return lines;
+};
+
+/**
  * Draw a rounded rectangle on Canvas 2D context
  */
 const drawRoundedRect = (ctx, x, y, width, height, radius) => {
@@ -63,18 +86,7 @@ export const renderReceiptToCanvas = async (order, settings = {}) => {
   const footer = settings.invoiceFooter || 'Thank you for choosing Boxy Cloud Kitchen! Freshness & quality guaranteed.';
   const logoSrc = settings.logo || '/logo.jpg';
 
-  // Normalize order items
-  const items = Array.isArray(order.items) && order.items.length > 0
-    ? order.items
-    : (order.itemsSummary ? String(order.itemsSummary).split(',').map(s => {
-        const match = s.trim().match(/^(\d+)x?\s*(.+)$/i);
-        return {
-          productName: match ? match[2] : s.trim(),
-          quantity: match ? Number(match[1]) : 1,
-          unitPrice: 0,
-          total: 0
-        };
-      }) : []);
+  const items = getBillItems(order);
 
   // Preload logo
   const logoImg = await loadReceiptImage(logoSrc);
@@ -258,13 +270,13 @@ export const renderReceiptToCanvas = async (order, settings = {}) => {
       ctx.fillStyle = '#475569';
       ctx.font = '500 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`${qty} × ${fmtVal(price, currency)}`, logicalWidth * 0.58, currentY);
+      ctx.fillText(item.priceUnknown ? `${qty}` : `${qty} × ${fmtVal(price, currency)}`, logicalWidth * 0.58, currentY);
 
       // Amount
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace';
       ctx.textAlign = 'right';
-      ctx.fillText(fmtVal(total, currency), logicalWidth - paddingX, currentY);
+      ctx.fillText(item.priceUnknown ? '—' : fmtVal(total, currency), logicalWidth - paddingX, currentY);
 
       currentY += 24;
     });
@@ -387,101 +399,75 @@ export const downloadBillPNG = async (order, settings = {}) => {
 };
 
 /**
- * Share the bill as a PNG image via WhatsApp:
- * 1. Generates the crisp PNG image via pure HTML5 Canvas.
- * 2. On Mobile & Web Share API supported devices:
- *    Invokes navigator.share with the PNG file attached directly!
- * 3. On Desktop or unsupported environments:
- *    - Automatically downloads the PNG image to device.
- *    - Copies image to clipboard if supported (for instant Ctrl+V into WhatsApp).
- *    - Opens WhatsApp (wa.me) with pre-filled message and customer number.
+ * Friendly message sent with the bill image. No amounts or invoice details:
+ * those are all on the bill itself.
  */
-export const shareBillAsPNGViaWhatsApp = async (order, settings = {}) => {
+export const buildBillGreeting = (order, settings = {}) => {
+  const companyName = settings.companyName || 'Boxy Cloud Kitchen';
+  const name = String(order?.customerName || '').trim();
+  const hasName = name && !/^walk-?in/i.test(name);
+  return (
+    `Hi${hasName ? ` ${name}` : ''} 👋\n` +
+    `Thank you for ordering from *${companyName}*! Here's your bill.\n` +
+    `Enjoy your meal 😊`
+  );
+};
+
+/** Customer phone for an order: from the order itself, or from the customer list. */
+const findOrderPhone = (order, customers = []) => {
+  if (order?.customerPhone || order?.phone) return order.customerPhone || order.phone;
+  const name = String(order?.customerName || '').trim().toLowerCase();
+  const match = (customers || []).find(c =>
+    (order?.customerId && String(c.id) === String(order.customerId)) ||
+    (name && String(c.shopName || c.name || '').trim().toLowerCase() === name)
+  );
+  return match?.phone || '';
+};
+
+/**
+ * Share the bill PNG on WhatsApp with a short greeting.
+ * - Android app and phones: the share sheet sends the image with the greeting.
+ * - Desktop: WhatsApp Web links can only carry text, never an image. So this
+ *   returns `needsDesktopStep` with everything the WhatsAppShareDialog needs to
+ *   copy the image and open the chat, where the user pastes it (Ctrl+V).
+ */
+export const shareBillAsPNGViaWhatsApp = async (order, settings = {}, { customers } = {}) => {
   if (!order) return { success: false, message: 'No order data provided.' };
 
-  const currency = settings.currencySymbol || '₹';
-  const companyName = settings.companyName || 'Boxy Cloud Kitchen';
-  const cleanPhone = cleanPhoneNumberForWhatsApp(order.customerPhone || order.phone);
+  const greeting = buildBillGreeting(order, settings);
+  const cleanPhone = cleanPhoneNumberForWhatsApp(findOrderPhone(order, customers));
 
-  const caption =
-    `🧾 *Invoice #${order.invoiceNumber}* from *${companyName}*\n` +
-    `Total Amount: *${fmtVal(order.totalAmount, currency)}* (${order.paymentMethod || 'Paid'})\n` +
-    `Date: ${new Date(order.date || Date.now()).toLocaleDateString('en-GB')}\n` +
-    `Thank you for choosing ${companyName}!`;
-
-  // 1. Generate the crisp PNG image using pure Canvas
   const { blob, filename, dataUrl } = await generateBillPNG(order, settings);
   const imageFile = new File([blob], filename, { type: 'image/png' });
 
-  // Android app: native share sheet with the PNG attached (WhatsApp, etc.)
   if (isNative()) {
-    await shareFileNative(blob, filename, { title: `Bill #${order.invoiceNumber}`, text: caption });
-    return {
-      success: true,
-      sharedDirectly: true,
-      method: 'native-share',
-      message: 'Bill PNG image shared!'
-    };
+    await shareFileNative(blob, filename, { title: `Bill #${order.invoiceNumber}`, text: greeting });
+    return { success: true, sharedDirectly: true, method: 'native-share', message: 'Bill shared!' };
   }
 
-  // 2. Check if native Web Share with files is supported (Mobile Chrome, Safari, Android/iOS)
-  if (navigator.canShare && navigator.canShare({ files: [imageFile] })) {
+  // Phones and tablets: the system share sheet attaches the image itself.
+  const isTouchDevice = window.matchMedia?.('(pointer: coarse)').matches;
+  if (isTouchDevice && navigator.canShare && navigator.canShare({ files: [imageFile] })) {
     try {
-      await navigator.share({
-        title: `Bill #${order.invoiceNumber} — ${companyName}`,
-        text: caption,
-        files: [imageFile]
-      });
-      return {
-        success: true,
-        sharedDirectly: true,
-        method: 'native-share',
-        message: 'Bill PNG image shared directly to WhatsApp!'
-      };
+      await navigator.share({ text: greeting, files: [imageFile] });
+      return { success: true, sharedDirectly: true, method: 'native-share', message: 'Bill shared!' };
     } catch (err) {
       if (err.name === 'AbortError') {
         return { success: false, cancelled: true, message: 'Share was cancelled.' };
       }
-      console.warn('Native share failed, falling back to download + WhatsApp Web:', err);
+      console.warn('Share sheet failed, using the WhatsApp Web steps instead:', err);
     }
   }
 
-  // 3. Fallback for Desktop Web / browsers without file sharing:
-  // a) Trigger automatic PNG download so the user has the image on their device
-  const link = document.createElement('a');
-  link.href = dataUrl;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-
-  // b) Try copying image to system clipboard so user can press Ctrl+V in WhatsApp
-  let copiedToClipboard = false;
-  if (navigator.clipboard && window.ClipboardItem) {
-    try {
-      await navigator.clipboard.write([
-        new ClipboardItem({ 'image/png': blob })
-      ]);
-      copiedToClipboard = true;
-    } catch (clipErr) {
-      console.warn('Could not copy image to clipboard:', clipErr);
-    }
-  }
-
-  // c) Open WhatsApp with pre-filled text
-  const whatsappUrl = cleanPhone
-    ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(caption)}`
-    : `https://wa.me/?text=${encodeURIComponent(caption)}`;
-
-  openExternal(whatsappUrl);
-
+  const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(greeting)}`;
   return {
     success: true,
-    sharedDirectly: false,
-    downloaded: true,
-    copiedToClipboard,
-    message: copiedToClipboard
-      ? 'Bill PNG downloaded & copied to clipboard! Paste (Ctrl+V) directly into WhatsApp chat.'
-      : 'Bill PNG downloaded! Attach the downloaded image in your WhatsApp chat.'
+    needsDesktopStep: true,
+    blob,
+    dataUrl,
+    filename,
+    whatsappUrl,
+    hasPhone: Boolean(cleanPhone),
+    customerName: order.customerName || ''
   };
 };

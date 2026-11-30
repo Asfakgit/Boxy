@@ -335,9 +335,9 @@ export const exportBalanceSheetPDF = ({
 
   // 2. Executive Financial Summary Cards
   currentY = drawSummaryCards(ctx, currentY, [
-    card('TOTAL ASSETS', fmt(balanceSheetData.totalAssets), 'indigo'),
-    card('TOTAL LIABILITIES', fmt(balanceSheetData.totalLiabilities), 'red'),
-    card('TOTAL EQUITY', fmt(balanceSheetData.totalEquity), 'green'),
+    card('KITCHEN HAS', fmt(balanceSheetData.totalAssets), 'indigo'),
+    card('KITCHEN OWES', fmt(balanceSheetData.totalLiabilities), 'red'),
+    card("OWNERS' SHARE", fmt(balanceSheetData.totalEquity), 'green'),
     { label: 'LIABILITIES + EQUITY', value: fmt(balanceSheetData.totalLiabAndEquity), bg: [248, 250, 252], border: [148, 163, 184], text: [15, 23, 42] }
   ], { height: 18, labelY: 5.5, valueY: 13, valueSize: 9.5 });
 
@@ -351,8 +351,8 @@ export const exportBalanceSheetPDF = ({
   doc.setFontSize(8);
   doc.setTextColor(isBalanced ? 6 : 185, isBalanced ? 95 : 28, isBalanced ? 70 : 28);
   const auditText = isBalanced
-    ? 'AUDIT VERIFICATION: PERFECTLY BALANCED (Total Assets = Total Liabilities + Total Equity)'
-    : `AUDIT VERIFICATION: VARIANCE DETECTED of ${fmt(Math.abs(balanceSheetData.totalAssets - balanceSheetData.totalLiabAndEquity))}`;
+    ? "TOTALS MATCH: Kitchen has = Kitchen owes + Owners' share"
+    : `TOTALS DIFFER by ${fmt(Math.abs(balanceSheetData.totalAssets - balanceSheetData.totalLiabAndEquity))}`;
   doc.text(auditText, pageWidth / 2, currentY + 5.2, { align: 'center' });
 
   currentY += 13;
@@ -366,28 +366,30 @@ export const exportBalanceSheetPDF = ({
   ];
 
   const assetRows = [
-    sectionRow('OPERATIONAL ASSETS'),
-    ['Cash in Hand (Physical Register)', fmt(balanceSheetData.assets.cashInHand)],
-    ['Bank & Digital Accounts (UPI / Cards)', fmt(balanceSheetData.assets.bankBalances)],
-    ['Total Cash & Cash Equivalents', fmt(balanceSheetData.assets.totalCash)],
-    ['Accounts Receivable (Customer Due)', fmt(balanceSheetData.assets.accountsReceivable)],
-    ['Inventory - Finished Products', fmt(balanceSheetData.assets.productsInventory)],
-    ['Inventory - Kitchen Raw Materials', fmt(balanceSheetData.assets.rawMaterialsInventory)],
-    ['Total Inventory at Cost', fmt(balanceSheetData.assets.totalInventory)],
-    totalRow('TOTAL ASSETS', fmt(balanceSheetData.totalAssets), [224, 231, 255], [49, 46, 129])
+    sectionRow('WHAT THE KITCHEN HAS'),
+    ['Cash in the drawer', fmt(balanceSheetData.assets.cashInHand)],
+    ['Bank & UPI / card', fmt(balanceSheetData.assets.bankBalances)],
+    ['Money available (cash + bank)', fmt(balanceSheetData.assets.totalCash)],
+    ['Customers to collect from', fmt(balanceSheetData.assets.accountsReceivable)],
+    ['Ready items in stock', fmt(balanceSheetData.assets.productsInventory)],
+    ['Ingredients in stock', fmt(balanceSheetData.assets.rawMaterialsInventory)],
+    ['Total stock at cost', fmt(balanceSheetData.assets.totalInventory)],
+    totalRow('TOTAL THE KITCHEN HAS', fmt(balanceSheetData.totalAssets), [224, 231, 255], [49, 46, 129])
   ];
 
   const liabRows = [
-    sectionRow('CURRENT LIABILITIES'),
-    ['Accounts Payable (Supplier Due)', fmt(balanceSheetData.liabilities.accountsPayable)],
-    ['Salaries & Wages Payable', fmt(balanceSheetData.liabilities.salariesPayable || 0)],
-    ['Taxes & GST Payable', fmt(balanceSheetData.liabilities.taxPayable)],
-    totalRow('TOTAL LIABILITIES', fmt(balanceSheetData.totalLiabilities), [254, 226, 226], [153, 27, 27]),
-    sectionRow('PARTNERS EQUITY & PROFIT SHARE'),
-    ...(balanceSheetData.equity.partnersEquity || []).map(p => [`${p.name} Balance (${p.percentage}%)`, fmt(p.balance)]),
-    ['Retained Earnings (Accumulated Net Profit)', fmt(balanceSheetData.equity.retainedEarnings)],
-    ['Total Net Business Equity', fmt(balanceSheetData.equity.totalEquity)],
-    totalRow('TOTAL LIABILITIES & EQUITY', fmt(balanceSheetData.totalLiabAndEquity), [241, 245, 249], [15, 23, 42])
+    sectionRow('WHAT THE KITCHEN OWES'),
+    ['Suppliers to pay', fmt(balanceSheetData.liabilities.accountsPayable)],
+    ['Staff wages due', fmt(balanceSheetData.liabilities.salariesPayable || 0)],
+    ['GST to pay', fmt(balanceSheetData.liabilities.taxPayable)],
+    totalRow('TOTAL THE KITCHEN OWES', fmt(balanceSheetData.totalLiabilities), [254, 226, 226], [153, 27, 27]),
+    sectionRow("OWNERS' SHARE"),
+    ...(balanceSheetData.equity.partnersEquity || []).map(p => [`${p.name}'s share (${p.percentage}%)`, fmt(p.balance)]),
+    ['Profit so far', fmt(balanceSheetData.equity.retainedEarnings)],
+    ['Taken out by partners', fmt(-(balanceSheetData.equity.partnerWithdrawals || 0))],
+    ["Owners' money & other", fmt(balanceSheetData.equity.initialCapital || 0)],
+    ["Total owners' share", fmt(balanceSheetData.equity.totalEquity)],
+    totalRow("OWES + OWNERS' SHARE", fmt(balanceSheetData.totalLiabAndEquity), [241, 245, 249], [15, 23, 42])
   ];
 
   const drawHalfTable = (left, headLabel, body) => autoTable(doc, {
@@ -439,7 +441,7 @@ export const exportBalanceSheetPDF = ({
     doc.text(r.val, rx + doc.getTextWidth(`${r.name}: `) + 1, finalY + 8.5);
   });
 
-  drawFooter(ctx, 'This is an official computer-generated financial document. Certified accurate by Boxy Cloud Kitchen Accounting.', { offset: 18 });
+  drawFooter(ctx, 'Computer-generated from Boxy records. Not an audited statement.', { offset: 18 });
 
   return saveDoc(doc, `${(settings.companyName || 'Boxy').replace(/\s+/g, '_')}_Balance_Sheet_${asOfDate}.pdf`);
 };

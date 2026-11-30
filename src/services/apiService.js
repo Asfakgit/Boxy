@@ -23,6 +23,63 @@ try {
   // Ignore in non-browser environments
 }
 
+const PAYMENT_METHOD_WORDS = /^(cash|upi|card|credit|online|bank|gpay|phonepe|paytm)/i;
+
+/**
+ * Older Sales tabs have a 9-column header without `taxAmount`, while the
+ * backend appends 10 values per sale. Every value after `discount` then lands
+ * one column to the left (tax under totalAmount, total under paymentMethod,
+ * payment method under status). Detect that shape and put the values back.
+ */
+const repairShiftedSale = (sale) => {
+  if (!sale || typeof sale !== 'object' || 'taxAmount' in sale) return sale;
+  const statusLooksLikeMethod = PAYMENT_METHOD_WORDS.test(String(sale.status || ''));
+  const methodIsNotText = sale.paymentMethod !== '' && sale.paymentMethod !== undefined && !Number.isNaN(Number(sale.paymentMethod));
+  if (!statusLooksLikeMethod || !methodIsNotText) return sale;
+  return {
+    ...sale,
+    taxAmount: Number(sale.totalAmount || 0),
+    totalAmount: Number(sale.paymentMethod || 0),
+    paymentMethod: String(sale.status),
+    status: 'Completed'
+  };
+};
+
+/** Transaction type written when an order is cancelled (refund / credit reversal). */
+export const SALE_CANCELLED_TYPE = 'Sale Cancelled';
+
+/**
+ * Items of a sale. Sales made on this device carry an `items` list; sales read
+ * back from the Sheet only have the "2x Shawarma box, 1x Mojito" summary.
+ */
+export const getSaleItems = (sale) => {
+  if (Array.isArray(sale?.items) && sale.items.length > 0) return sale.items;
+  return String(sale?.itemsSummary || '')
+    .split(',')
+    .map(part => part.trim().match(/^(\d+(?:\.\d+)?)\s*x\s+(.+)$/i))
+    .filter(Boolean)
+    .map(m => ({ quantity: Number(m[1]), productName: m[2].trim() }));
+};
+
+export const normalizeDatabase = (db) => {
+  if (!db || typeof db !== 'object') return db;
+  if (Array.isArray(db.sales)) {
+    // The Sales tab can't be relied on to keep a status column (see above), so a
+    // cancellation is stored as a "Sale Cancelled" entry in Transactions.
+    const cancelled = new Set(
+      (Array.isArray(db.transactions) ? db.transactions : [])
+        .filter(t => String(t?.type || '') === SALE_CANCELLED_TYPE)
+        .map(t => String(t.reference || ''))
+    );
+    db.sales = db.sales.map(repairShiftedSale).map(s =>
+      s && cancelled.has(String(s.invoiceNumber)) && s.status !== 'Cancelled' ? { ...s, status: 'Cancelled' } : s
+    );
+  }
+  // Boxy always uses Indian Rupees, whatever an older saved setting says.
+  db.settings = { ...(db.settings || {}), currencySymbol: '₹' };
+  return db;
+};
+
 export const getDatabase = () => {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (!saved) {
@@ -30,7 +87,7 @@ export const getDatabase = () => {
     return INITIAL_DATA;
   }
   try {
-    const parsed = JSON.parse(saved);
+    const parsed = normalizeDatabase(JSON.parse(saved));
     if (parsed.settings && (parsed.settings.taxRate === 5 || parsed.settings.taxRate === undefined)) {
       parsed.settings.taxRate = 0;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
@@ -311,6 +368,7 @@ const executeRequest = async (action, payload = {}, method = 'POST') => {
     if (json && json.status === 'success') {
       // Sync to local cache
       if (action === 'getAllData' && json.data) {
+        normalizeDatabase(json.data);
         saveDatabase(json.data);
       }
       return json.data;

@@ -15,7 +15,7 @@ import { exportLabourStatementPDF } from '../utils/pdfExportUtils';
 import {
   HardHat,
   Users,
-  DollarSign,
+  IndianRupee,
   Calendar,
   Clock,
   CheckCircle2,
@@ -525,7 +525,7 @@ export const LabourManagement = () => {
                   variant="primary"
                   size="sm"
                   onClick={() => openPaymentModal(worker)}
-                  icon={DollarSign}
+                  icon={IndianRupee}
                   className="flex-1 text-xs bg-amber-600 hover:bg-amber-700 font-bold"
                 >
                   Pay Salary

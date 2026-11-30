@@ -46,7 +46,8 @@ export const Dashboard = () => {
   });
 
   // Calculate live numbers for today
-  const todayOrders = (data?.sales || []).filter(s => String(s.date).startsWith(todayStr));
+  const activeSales = (data?.sales || []).filter(s => s.status !== 'Cancelled');
+  const todayOrders = activeSales.filter(s => String(s.date).startsWith(todayStr));
   const todaySalesAmount = todayOrders.reduce((sum, s) => sum + Number(s.totalAmount || 0), 0);
 
   const todayPurchasesAmount = (data?.purchases || [])
@@ -78,7 +79,7 @@ export const Dashboard = () => {
 
     const chartMap = new Map(last7Days.map(d => [d.date, d]));
 
-    (data?.sales || []).forEach(sale => {
+    activeSales.forEach(sale => {
       const d = sale.date?.split('T')[0];
       if (chartMap.has(d)) {
         chartMap.get(d).sales += Number(sale.totalAmount || 0);

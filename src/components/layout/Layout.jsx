@@ -3,6 +3,8 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
+import { useAdminLock } from '../../context/AdminLockContext';
+import { AdminUnlockDialog } from '../admin/AdminLock';
 import { useBackHandler } from '../../hooks/useBackHandler';
 import { ToastContainer } from '../ui/Toast';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -30,7 +32,10 @@ import {
   HardHat,
   CloudOff,
   CloudUpload,
-  Plus
+  Plus,
+  Lock,
+  LockOpen,
+  ChevronDown
 } from 'lucide-react';
 
 const PAGE_TITLES = {
@@ -62,25 +67,24 @@ const NAVIGATION_SECTIONS = [
     items: [
       { name: 'Stock & Items', path: '/items', icon: Package },
       { name: 'Purchases', path: '/purchases', icon: Truck },
-      { name: 'Cash Flow', path: '/transactions', icon: ArrowLeftRight },
     ]
   },
   {
     title: 'People',
     items: [
-      { name: 'Partners', path: '/partners', icon: HeartHandshake },
-      { name: 'Labour & Staff', path: '/labour', icon: HardHat },
       { name: 'Customers', path: '/customers', icon: Users },
       { name: 'Suppliers', path: '/suppliers', icon: Building2 },
     ]
-  },
-  {
-    title: 'Admin',
-    items: [
-      { name: 'Reports', path: '/reports', icon: FileSpreadsheet },
-      { name: 'Settings', path: '/settings', icon: SettingsIcon },
-    ]
   }
+];
+
+// Password-protected pages. Routes are guarded in App.jsx with <AdminRoute>.
+const ADMIN_ITEMS = [
+  { name: 'Reports', path: '/reports', icon: FileSpreadsheet },
+  { name: 'Cash Flow', path: '/transactions', icon: ArrowLeftRight },
+  { name: 'Partners', path: '/partners', icon: HeartHandshake },
+  { name: 'Labour & Staff', path: '/labour', icon: HardHat },
+  { name: 'Settings', path: '/settings', icon: SettingsIcon },
 ];
 
 const BOTTOM_TABS = [
@@ -91,12 +95,139 @@ const BOTTOM_TABS = [
 ];
 
 const navItemClass = (isActive, collapsed = false) => `
-  flex items-center gap-3 rounded-lg text-sm transition-colors
-  ${collapsed ? 'justify-center w-11 h-11 mx-auto' : 'px-3 py-2.5'}
+  relative flex items-center gap-3 rounded-lg text-sm transition-colors
+  ${collapsed ? 'justify-center w-11 h-11 mx-auto' : 'px-3 py-2'}
   ${isActive
     ? 'bg-indigo-50 text-indigo-700 font-medium dark:bg-neutral-900 dark:text-white'
     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-white'}
+  ${isActive && !collapsed ? 'before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-full before:bg-indigo-600 dark:before:bg-indigo-400' : ''}
 `;
+
+const SECTION_TITLE_CLASS = 'px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-500';
+
+/**
+ * "Admin" menu group. Locked: tapping it asks for the password.
+ * Unlocked: tapping it shows/hides the admin pages, with a "Lock now" action.
+ */
+const AdminNavGroup = ({ collapsed = false, open, setOpen, onNavigate, iconSize = 'w-[18px] h-[18px]' }) => {
+  const { isUnlocked, requestUnlock, lock } = useAdminLock();
+  const location = useLocation();
+  const showItems = isUnlocked && open;
+  const onAdminPage = ADMIN_ITEMS.some(item => item.path === location.pathname);
+  const StateIcon = isUnlocked ? LockOpen : Lock;
+
+  const handleHeaderClick = () => {
+    if (!isUnlocked) {
+      requestUnlock(() => setOpen(true));
+      return;
+    }
+    setOpen(!open);
+  };
+
+  return (
+    <div className="space-y-0.5">
+      {collapsed && <div className="mx-3 mb-2 border-t border-slate-100 dark:border-neutral-800" />}
+      <button
+        type="button"
+        onClick={handleHeaderClick}
+        title={collapsed ? (isUnlocked ? 'Admin (unlocked)' : 'Admin (locked)') : undefined}
+        aria-expanded={isUnlocked ? open : undefined}
+        className={`${navItemClass(onAdminPage && !showItems, collapsed)} w-full`}
+      >
+        <StateIcon
+          className={`${iconSize} shrink-0 ${isUnlocked ? 'text-emerald-600 dark:text-emerald-400' : ''}`}
+          strokeWidth={1.8}
+        />
+        {!collapsed && (
+          <>
+            <span className="flex-1 text-left font-medium">Admin</span>
+            {isUnlocked
+              ? <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+              : <span className="text-[11px] text-slate-400 dark:text-neutral-500">Locked</span>}
+          </>
+        )}
+      </button>
+
+      {showItems && (
+        <div className={collapsed ? 'space-y-0.5' : 'ml-3 pl-2 border-l border-slate-100 dark:border-neutral-800 space-y-0.5'}>
+          {ADMIN_ITEMS.map(item => {
+            const Icon = item.icon;
+            const isActive = location.pathname === item.path;
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                onClick={onNavigate}
+                title={collapsed ? item.name : undefined}
+                className={navItemClass(isActive, collapsed)}
+              >
+                <Icon className={`${iconSize} shrink-0`} strokeWidth={isActive ? 2.2 : 1.8} />
+                {!collapsed && <span className="truncate">{item.name}</span>}
+              </NavLink>
+            );
+          })}
+          <button
+            type="button"
+            onClick={lock}
+            title={collapsed ? 'Lock Admin now' : undefined}
+            className={`${navItemClass(false, collapsed)} w-full text-slate-500`}
+          >
+            <Lock className={`${iconSize} shrink-0`} strokeWidth={1.8} />
+            {!collapsed && <span>Lock now</span>}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/** Sync button with live status. Sits above the signed-in user. */
+const SyncRow = ({ onSync, isSyncing, isOnline, pendingCount, compact = false }) => {
+  const status = isSyncing
+    ? { text: 'Syncing…', dot: 'bg-indigo-500 animate-pulse' }
+    : !isOnline
+      ? { text: pendingCount > 0 ? `Offline · ${pendingCount} waiting` : 'Offline', dot: 'bg-amber-500' }
+      : pendingCount > 0
+        ? { text: `${pendingCount} change${pendingCount === 1 ? '' : 's'} waiting`, dot: 'bg-amber-500' }
+        : { text: 'All changes saved', dot: 'bg-emerald-500' };
+
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={onSync}
+        disabled={isSyncing}
+        title={`Sync with Google Sheets · ${status.text}`}
+        aria-label={`Sync data. ${status.text}`}
+        className="relative w-11 h-11 mx-auto flex items-center justify-center rounded-lg text-slate-500 dark:text-neutral-400 hover:bg-slate-100 dark:hover:bg-neutral-900 transition-colors disabled:opacity-70"
+      >
+        <RefreshCw className={`w-[18px] h-[18px] ${isSyncing ? 'animate-spin' : ''}`} />
+        <span className={`absolute top-2.5 right-2.5 w-2 h-2 rounded-full ring-2 ring-white dark:ring-neutral-950 ${status.dot}`} />
+      </button>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onSync}
+      disabled={isSyncing}
+      title="Sync with Google Sheets"
+      className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left hover:bg-slate-100 dark:hover:bg-neutral-900 transition-colors disabled:opacity-80"
+    >
+      <span className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-neutral-900 text-slate-600 dark:text-neutral-300 flex items-center justify-center shrink-0">
+        <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium text-slate-800 dark:text-neutral-200">Sync data</span>
+        <span className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-neutral-500 truncate">
+          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${status.dot}`} />
+          {status.text}
+        </span>
+      </span>
+    </button>
+  );
+};
 
 const UserRow = ({ user, onLogout, compact = false }) => (
   <div className={`flex items-center ${compact ? 'flex-col gap-2' : 'gap-3 px-2 py-1.5'}`}>
@@ -131,6 +262,8 @@ export const Layout = ({ children }) => {
     confirmDialog, showConfirmDialog, closeConfirmDialog
   } = useApp();
   const { currentUser, logout } = useAuth();
+  const { lock: lockAdmin } = useAdminLock();
+  const [adminOpen, setAdminOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try {
@@ -171,7 +304,10 @@ export const Layout = ({ children }) => {
       type: 'danger',
       icon: 'logout',
       confirmText: 'Log out',
-      onConfirm: logout
+      onConfirm: () => {
+        lockAdmin();
+        logout();
+      }
     });
   };
 
@@ -223,12 +359,12 @@ export const Layout = ({ children }) => {
           )}
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-2 space-y-5">
+        <nav className="flex-1 overflow-y-auto px-3 py-2 space-y-4">
           {NAVIGATION_SECTIONS.map((section, idx) => (
             <div key={section.title} className="space-y-0.5">
               {sidebarCollapsed
                 ? idx > 0 && <div className="mx-3 mb-2 border-t border-slate-100 dark:border-neutral-800" />
-                : <p className="px-3 pb-1 text-xs font-medium text-slate-400 dark:text-neutral-500">{section.title}</p>}
+                : <p className={SECTION_TITLE_CLASS}>{section.title}</p>}
               {section.items.map(item => {
                 const Icon = item.icon;
                 const isActive = location.pathname === item.path;
@@ -246,20 +382,20 @@ export const Layout = ({ children }) => {
               })}
             </div>
           ))}
+          <AdminNavGroup collapsed={sidebarCollapsed} open={adminOpen} setOpen={setAdminOpen} />
         </nav>
 
-        <div className="border-t border-slate-100 dark:border-neutral-800 p-3 space-y-2">
-          <UserRow user={currentUser} onLogout={confirmLogout} compact={sidebarCollapsed} />
-          <button
-            type="button"
-            onClick={() => refreshData()}
-            disabled={isSyncing}
-            title="Sync with Google Sheets"
-            className="w-full h-9 flex items-center justify-center gap-2 rounded-lg text-sm text-slate-600 dark:text-neutral-300 border border-slate-200 dark:border-neutral-800 hover:bg-slate-50 dark:hover:bg-neutral-900 transition-colors disabled:opacity-60"
-          >
-            <RefreshCw className={`w-4 h-4 shrink-0 ${isSyncing ? 'animate-spin' : ''}`} />
-            {!sidebarCollapsed && <span>{isSyncing ? 'Syncing…' : 'Sync data'}</span>}
-          </button>
+        <div className="border-t border-slate-100 dark:border-neutral-800 p-3 space-y-1">
+          <SyncRow
+            onSync={() => refreshData()}
+            isSyncing={isSyncing}
+            isOnline={isOnline}
+            pendingCount={pendingSyncCount}
+            compact={sidebarCollapsed}
+          />
+          <div className={sidebarCollapsed ? 'pt-1' : 'pt-1 border-t border-slate-100 dark:border-neutral-800'}>
+            <UserRow user={currentUser} onLogout={confirmLogout} compact={sidebarCollapsed} />
+          </div>
         </div>
       </aside>
 
@@ -391,7 +527,7 @@ export const Layout = ({ children }) => {
             <nav className="flex-1 overflow-y-auto overscroll-contain px-3 py-3 space-y-5">
               {NAVIGATION_SECTIONS.map(section => (
                 <div key={section.title} className="space-y-0.5">
-                  <p className="px-3 pb-1 text-xs font-medium text-slate-400 dark:text-neutral-500">{section.title}</p>
+                  <p className={SECTION_TITLE_CLASS}>{section.title}</p>
                   {section.items.map(item => {
                     const Icon = item.icon;
                     const isActive = location.pathname === item.path;
@@ -409,10 +545,24 @@ export const Layout = ({ children }) => {
                   })}
                 </div>
               ))}
+              <AdminNavGroup
+                open={adminOpen}
+                setOpen={setAdminOpen}
+                onNavigate={() => setMobileMenuOpen(false)}
+                iconSize="w-5 h-5"
+              />
             </nav>
 
-            <div className="border-t border-slate-100 dark:border-neutral-800 p-3">
-              <UserRow user={currentUser} onLogout={confirmLogout} />
+            <div className="border-t border-slate-100 dark:border-neutral-800 p-3 space-y-1">
+              <SyncRow
+                onSync={() => refreshData()}
+                isSyncing={isSyncing}
+                isOnline={isOnline}
+                pendingCount={pendingSyncCount}
+              />
+              <div className="pt-1 border-t border-slate-100 dark:border-neutral-800">
+                <UserRow user={currentUser} onLogout={confirmLogout} />
+              </div>
             </div>
           </div>
         </div>
@@ -426,6 +576,7 @@ export const Layout = ({ children }) => {
         />
       )}
 
+      <AdminUnlockDialog />
       <ToastContainer />
     </div>
   );

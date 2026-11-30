@@ -24,7 +24,7 @@ import {
   Printer,
   TrendingUp,
   TrendingDown,
-  DollarSign,
+  IndianRupee,
   ShoppingBag,
   CreditCard,
   Filter,
@@ -121,7 +121,7 @@ export const ReportingAnalytics = () => {
       Credit: { amount: 0, count: 0 }
     };
     daySales.forEach(s => {
-      const pm = (s.paymentMethod || 'Cash').toLowerCase();
+      const pm = String(s.paymentMethod || 'Cash').toLowerCase();
       let key = 'Cash';
       if (pm.includes('upi') || pm.includes('online')) key = 'UPI';
       else if (pm.includes('card')) key = 'Card';
@@ -264,7 +264,7 @@ export const ReportingAnalytics = () => {
       Credit: { amount: 0, count: 0 }
     };
     monthSales.forEach(s => {
-      const pm = (s.paymentMethod || 'Cash').toLowerCase();
+      const pm = String(s.paymentMethod || 'Cash').toLowerCase();
       let key = 'Cash';
       if (pm.includes('upi') || pm.includes('online')) key = 'UPI';
       else if (pm.includes('card')) key = 'Card';
@@ -381,7 +381,7 @@ export const ReportingAnalytics = () => {
     let filteredSales = sales.filter(s => isWithinRange(s.date));
     if (customPaymentFilter !== 'all') {
       filteredSales = filteredSales.filter(s => {
-        const pm = (s.paymentMethod || 'Cash').toLowerCase();
+        const pm = String(s.paymentMethod || 'Cash').toLowerCase();
         if (customPaymentFilter === 'Cash') return pm.includes('cash');
         if (customPaymentFilter === 'UPI') return pm.includes('upi') || pm.includes('online');
         if (customPaymentFilter === 'Card') return pm.includes('card');
@@ -392,9 +392,9 @@ export const ReportingAnalytics = () => {
     if (customSearchTerm.trim()) {
       const term = customSearchTerm.toLowerCase();
       filteredSales = filteredSales.filter(s => 
-        (s.invoiceNumber || '').toLowerCase().includes(term) ||
-        (s.customerName || '').toLowerCase().includes(term) ||
-        (s.itemsSummary || '').toLowerCase().includes(term)
+        String(s.invoiceNumber || '').toLowerCase().includes(term) ||
+        String(s.customerName || '').toLowerCase().includes(term) ||
+        String(s.itemsSummary || '').toLowerCase().includes(term)
       );
     }
 
@@ -404,8 +404,8 @@ export const ReportingAnalytics = () => {
       const term = customSearchTerm.toLowerCase();
       filteredPurchases = filteredPurchases.filter(p => 
         (p.materialNumber || p.id || '').toLowerCase().includes(term) ||
-        (p.supplierName || '').toLowerCase().includes(term) ||
-        (p.notes || '').toLowerCase().includes(term)
+        String(p.supplierName || '').toLowerCase().includes(term) ||
+        String(p.notes || '').toLowerCase().includes(term)
       );
     }
 
@@ -414,8 +414,8 @@ export const ReportingAnalytics = () => {
     if (customSearchTerm.trim()) {
       const term = customSearchTerm.toLowerCase();
       filteredExpenses = filteredExpenses.filter(e => 
-        (e.category || '').toLowerCase().includes(term) ||
-        (e.description || '').toLowerCase().includes(term)
+        String(e.category || '').toLowerCase().includes(term) ||
+        String(e.description || '').toLowerCase().includes(term)
       );
     }
 
@@ -1168,7 +1168,7 @@ export const ReportingAnalytics = () => {
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Net Profit</span>
                 <span className={`p-1.5 rounded-lg ${dailyData.netProfit >= 0 ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400' : 'bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400'}`}>
-                  <DollarSign className="w-3.5 h-3.5" />
+                  <IndianRupee className="w-3.5 h-3.5" />
                 </span>
               </div>
               <div className="mt-1">
@@ -1450,7 +1450,7 @@ export const ReportingAnalytics = () => {
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Net Monthly Profit</span>
                 <span className={`p-1.5 rounded-lg ${monthlyData.netProfit >= 0 ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400' : 'bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400'}`}>
-                  <DollarSign className="w-3.5 h-3.5" />
+                  <IndianRupee className="w-3.5 h-3.5" />
                 </span>
               </div>
               <div className="mt-1">

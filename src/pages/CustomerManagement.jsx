@@ -5,7 +5,7 @@ import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { Modal } from '../components/ui/Modal';
 import { Table } from '../components/ui/Table';
-import { Users, Plus, Edit2, Trash2, DollarSign, Store, Phone, FileText } from 'lucide-react';
+import { Users, Plus, Edit2, Trash2, IndianRupee, Store, Phone, FileText } from 'lucide-react';
 import { formatMoney } from '../utils/format';
 import { useCollections } from '../hooks/useCollections';
 
@@ -237,7 +237,7 @@ export const CustomerManagement = () => {
             <h3 className="text-lg sm:text-xl font-bold text-rose-600 dark:text-rose-400 mt-0.5">{fmt(totalReceivables)}</h3>
           </div>
           <div className="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 flex items-center justify-center shrink-0">
-            <DollarSign className="w-4 h-4" />
+            <IndianRupee className="w-4 h-4" />
           </div>
         </div>
       </div>

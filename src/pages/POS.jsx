@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { printOrderReceipt } from '../utils/receiptPrinter';
 import { shareBillAsPNGViaWhatsApp, downloadBillPNG } from '../utils/billImageUtils';
+import { WhatsAppShareDialog } from '../components/bill/WhatsAppShareDialog';
 
 export const POS = () => {
   const {
@@ -51,6 +52,8 @@ export const POS = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [mobileViewTab, setMobileViewTab] = useState('menu'); // 'menu' or 'cart'
+  // Products whose image link fails to load fall back to the logo tile.
+  const [brokenImages, setBrokenImages] = useState(() => new Set());
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
   const [customerModalOpen, setCustomerModalOpen] = useState(false);
   const [lastOrder, setLastOrder] = useState(null);
@@ -143,14 +146,17 @@ export const POS = () => {
   };
 
   const [isSharingPNG, setIsSharingPNG] = useState(false);
+  const [desktopShare, setDesktopShare] = useState(null);
   const [isDownloadingPNG, setIsDownloadingPNG] = useState(false);
 
   const handleSharePNGWhatsApp = async () => {
     if (!lastOrder) return;
     setIsSharingPNG(true);
     try {
-      const res = await shareBillAsPNGViaWhatsApp(lastOrder, data?.settings, 'printable-receipt');
-      if (res?.message) {
+      const res = await shareBillAsPNGViaWhatsApp(lastOrder, data?.settings, { customers: data?.customers });
+      if (res?.needsDesktopStep) {
+        setDesktopShare(res);
+      } else if (res?.message) {
         showToast(res.message, res.success ? 'success' : 'info');
       }
     } catch (err) {
@@ -258,9 +264,19 @@ export const POS = () => {
                   }`}
                 >
                   <div>
-                    <div className="w-full h-24 rounded-xl bg-slate-100 dark:bg-slate-800 overflow-hidden mb-2 relative">
-                      {prod.image ? (
-                        <img src={prod.image} alt={prod.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" />
+                    <div className="w-full aspect-[4/3] rounded-xl bg-slate-100 dark:bg-slate-800 overflow-hidden mb-2 relative">
+                      {prod.image && !brokenImages.has(prod.code) ? (
+                        <>
+                          {/* Blurred copy fills the edges so the whole photo shows, whatever its shape. */}
+                          <img src={prod.image} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-60" />
+                          <img
+                            src={prod.image}
+                            alt={prod.name}
+                            loading="lazy"
+                            onError={() => setBrokenImages(prev => new Set(prev).add(prod.code))}
+                            className="relative w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
+                          />
+                        </>
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-slate-900/5 dark:bg-slate-800">
                           <img src={data?.settings?.logo || '/logo.jpg'} alt="Boxy Logo" className="w-12 h-12 rounded-xl object-cover opacity-85 group-hover:scale-110 transition-transform duration-200 shadow-2xs" />
@@ -843,6 +859,7 @@ export const POS = () => {
           </button>
         </div>
       )}
+      <WhatsAppShareDialog share={desktopShare} onClose={() => setDesktopShare(null)} />
     </div>
   );
 };

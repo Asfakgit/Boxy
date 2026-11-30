@@ -1,5 +1,6 @@
 import { formatMoney } from './format';
 import { printHtml } from './nativeBridge';
+import { getBillItems } from './billImageUtils';
 /**
  * Boxy Cloud Kitchen — Receipt Printing & WhatsApp Invoice Formatter
  * 
@@ -16,17 +17,7 @@ export const printOrderReceipt = (order, settings = {}) => {
   const footer = settings.invoiceFooter || 'Thank you for choosing Boxy Cloud Kitchen!';
   const fmt = (val) => formatMoney(val, currency);
 
-  const items = Array.isArray(order.items) && order.items.length > 0
-    ? order.items
-    : (order.itemsSummary ? String(order.itemsSummary).split(',').map(s => {
-        const match = s.trim().match(/^(\d+)x?\s*(.+)$/i);
-        return {
-          productName: match ? match[2] : s.trim(),
-          quantity: match ? Number(match[1]) : 1,
-          unitPrice: 0,
-          total: 0
-        };
-      }) : []);
+  const items = getBillItems(order);
 
   const itemsHtml = items.map(item => {
     const qty = Number(item.quantity) || 1;
