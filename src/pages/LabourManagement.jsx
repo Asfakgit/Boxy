@@ -341,8 +341,8 @@ export const LabourManagement = () => {
           </div>
 
           {/* Date Pickers */}
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5">
+          <div className="grid grid-cols-2 md:flex md:items-center gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
               <span className="text-[11px] font-bold text-slate-400 uppercase">From:</span>
               <input
                 type="date"
@@ -351,10 +351,10 @@ export const LabourManagement = () => {
                   setStartDate(e.target.value);
                   setActivePreset('custom');
                 }}
-                className="px-2 py-1 text-xs bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-lg font-bold text-slate-900 dark:text-white"
+                className="min-w-0 flex-1 md:flex-none h-9 md:h-auto px-2 py-1 text-xs bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-lg font-bold text-slate-900 dark:text-white"
               />
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 min-w-0">
               <span className="text-[11px] font-bold text-slate-400 uppercase">To:</span>
               <input
                 type="date"
@@ -363,7 +363,7 @@ export const LabourManagement = () => {
                   setEndDate(e.target.value);
                   setActivePreset('custom');
                 }}
-                className="px-2 py-1 text-xs bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-lg font-bold text-slate-900 dark:text-white"
+                className="min-w-0 flex-1 md:flex-none h-9 md:h-auto px-2 py-1 text-xs bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-lg font-bold text-slate-900 dark:text-white"
               />
             </div>
           </div>
@@ -580,7 +580,6 @@ export const LabourManagement = () => {
             Pay Salary
           </Button>
         }
-        noPadding
       >
         <Table
           columns={[

@@ -147,12 +147,12 @@ export const TransactionsLedger = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">Transactions Ledger</h2>
+          <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white">Transactions Ledger</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Real-time cash flow log synced directly to your Google Sheet's <strong>Transactions</strong> tab
           </p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex flex-wrap items-center gap-2 [&>*]:flex-1 [&>*]:whitespace-nowrap sm:[&>*]:flex-none">
           <Button
             onClick={() => navigate('/reports?tab=balance-sheet')}
             variant="outline"
@@ -184,7 +184,7 @@ export const TransactionsLedger = () => {
       </div>
 
       {/* Cash Flow Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
         <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Money In (Sales)</p>
@@ -205,7 +205,7 @@ export const TransactionsLedger = () => {
           </div>
         </div>
 
-        <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex items-center justify-between sm:col-span-2 lg:col-span-1">
+        <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 shadow-2xs flex items-center justify-between col-span-2 lg:col-span-1">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Net Cash Flow</p>
             <h3 className={`text-lg sm:text-xl font-bold mt-0.5 ${netCashFlow >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-rose-600'}`}>
@@ -220,28 +220,28 @@ export const TransactionsLedger = () => {
 
       {/* Filter Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-        <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <div className="flex w-full sm:w-auto items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
           {['ALL', 'IN', 'OUT'].map(flow => (
             <button
               key={flow}
               onClick={() => setFilterFlow(flow)}
-              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              className={`flex-1 sm:flex-none whitespace-nowrap px-2 sm:px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 filterFlow === flow
                   ? 'bg-white dark:bg-slate-900 text-indigo-600 shadow-sm'
                   : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              {flow === 'ALL' ? 'All Movements' : flow === 'IN' ? '↓ Money In (+)' : '↑ Money Out (-)'}
+              {flow === 'ALL' ? 'All' : flow === 'IN' ? '↓ Money In' : '↑ Money Out'}
             </button>
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex w-full sm:w-auto items-center gap-2">
           <span className="text-xs font-semibold text-slate-400">Type:</span>
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-medium focus:outline-none"
+            className="flex-1 sm:flex-none h-9 px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-medium focus:outline-none"
           >
             <option value="ALL">All Types</option>
             <option value="Sale">Sales</option>

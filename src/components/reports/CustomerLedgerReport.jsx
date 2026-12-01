@@ -434,7 +434,7 @@ export const CustomerLedgerReport = ({ initialCustomerId = null }) => {
         <div className="bg-white dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 rounded-2xl p-5 shadow-xs">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xl shadow-md shadow-indigo-600/30">
+              <div className="w-14 h-14 shrink-0 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xl shadow-md shadow-indigo-600/30">
                 {String(selectedCustomer.name).charAt(0).toUpperCase()}
               </div>
               <div>

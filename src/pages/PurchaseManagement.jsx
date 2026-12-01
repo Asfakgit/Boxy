@@ -189,7 +189,7 @@ export const PurchaseManagement = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">Purchases & Restocking</h2>
+          <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white">Purchases & Restocking</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Record supplier orders and automatically replenish kitchen raw material inventory
           </p>

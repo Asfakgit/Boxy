@@ -660,7 +660,7 @@ export const ItemManagement = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">Items & Stock Inventory</h2>
+          <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white">Items & Stock Inventory</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Real-time kitchen inventory counts, menu products, and raw ingredient restocking
           </p>

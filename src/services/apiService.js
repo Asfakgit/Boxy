@@ -80,6 +80,9 @@ export const normalizeDatabase = (db) => {
   return db;
 };
 
+const LEGACY_DEMO_PARTNER_IDS = new Set(['PRT-001', 'PRT-002', 'PRT-003']);
+const LEGACY_DEMO_LABOURER_IDS = new Set(['LBR-001', 'LBR-002']);
+
 export const getDatabase = () => {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (!saved) {
@@ -107,11 +110,20 @@ export const getDatabase = () => {
     if (!Array.isArray(parsed.recipes)) {
       parsed.recipes = [];
     }
-    if (!Array.isArray(parsed.partners) || parsed.partners.length === 0) {
-      parsed.partners = INITIAL_DATA.partners;
+    if (!Array.isArray(parsed.partners)) {
+      parsed.partners = [];
     }
-    if (!Array.isArray(parsed.labourers) || parsed.labourers.length === 0) {
-      parsed.labourers = INITIAL_DATA.labourers;
+    if (!Array.isArray(parsed.labourers)) {
+      parsed.labourers = [];
+    }
+    // Older versions seeded sample partners/labourers into every install.
+    // Drop them by their exact seed IDs (real records get 4-digit IDs).
+    const partnerCount = parsed.partners.length;
+    const labourerCount = parsed.labourers.length;
+    parsed.partners = parsed.partners.filter(p => !LEGACY_DEMO_PARTNER_IDS.has(p?.id));
+    parsed.labourers = parsed.labourers.filter(l => !LEGACY_DEMO_LABOURER_IDS.has(l?.id));
+    if (parsed.partners.length !== partnerCount || parsed.labourers.length !== labourerCount) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
     }
     if (!Array.isArray(parsed.partnerWithdrawals)) {
       parsed.partnerWithdrawals = [];

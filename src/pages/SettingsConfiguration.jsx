@@ -143,7 +143,7 @@ export const SettingsConfiguration = () => {
     <div className="space-y-8 animate-fadeIn max-w-4xl mx-auto">
       {/* Page Title */}
       <div>
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Settings</h2>
+        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Settings</h2>
         <p className="text-xs text-slate-500 dark:text-slate-400">
           Cloud database synchronization, kitchen branding, and system preferences
         </p>
@@ -156,13 +156,13 @@ export const SettingsConfiguration = () => {
         className="border-indigo-200 dark:border-indigo-900/60"
       >
         <div className="pt-2">
-          <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-xs">
-            <div className="flex items-center gap-4">
+          <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-5 shadow-xs">
+            <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
               <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-900/60 shadow-xs">
                 <Cloud className="w-6 h-6" />
               </div>
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <h4 className="font-semibold text-sm text-slate-900 dark:text-white">
                     Cloud Database
                   </h4>
@@ -341,8 +341,8 @@ export const SettingsConfiguration = () => {
               </div>
             </div>
 
-            <Badge variant="info">
-              <ShieldCheck className="w-3.5 h-3.5 mr-1" /> Protected Session
+            <Badge variant="info" className="shrink-0 whitespace-nowrap">
+              <ShieldCheck className="w-3.5 h-3.5 mr-1" /> <span className="hidden sm:inline">Protected Session</span><span className="sm:hidden">Protected</span>
             </Badge>
           </div>
 
@@ -412,8 +412,8 @@ export const SettingsConfiguration = () => {
 
       {/* Interface Theme Preferences */}
       <Card title="Interface & Theme Preferences">
-        <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+          <div className="flex items-center gap-3 min-w-0">
             <div className="p-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-white">
               {theme === 'dark' ? <Moon className="w-5 h-5 text-indigo-400" /> : <Sun className="w-5 h-5 text-amber-500" />}
             </div>
@@ -422,8 +422,9 @@ export const SettingsConfiguration = () => {
               <p className="text-xs text-slate-500">Currently active mode: <strong className="uppercase text-indigo-600">{theme}</strong></p>
             </div>
           </div>
-          <Button onClick={toggleTheme} variant="secondary" size="sm">
-            Switch to {theme === 'dark' ? 'Light' : 'Dark'} Mode
+          <Button onClick={toggleTheme} variant="secondary" size="sm" className="shrink-0 whitespace-nowrap">
+            <span className="sm:hidden">{theme === 'dark' ? 'Light' : 'Dark'} mode</span>
+            <span className="hidden sm:inline">Switch to {theme === 'dark' ? 'Light' : 'Dark'} Mode</span>
           </Button>
         </div>
       </Card>

@@ -1,6 +1,47 @@
 import { useState } from 'react';
 import { Search, ChevronLeft, ChevronRight, Inbox } from 'lucide-react';
 
+const renderCell = (col, row) => (
+  col.render ? col.render(row) : row[col.accessor] !== undefined ? row[col.accessor] : '—'
+);
+
+const isActionColumn = (col) => col.isAction ?? /^actions?\b/i.test(String(col.header || ''));
+
+/**
+ * Phone layout used when a page doesn't pass its own `cardRender`: the first
+ * column is the card's title, the rest become label/value rows, and action
+ * columns go in a footer. A column can opt out with `mobile: false` or rename
+ * its label with `mobileLabel`.
+ */
+const AutoCard = ({ columns, row }) => {
+  const visible = columns.filter(col => col.mobile !== false);
+  const [titleCol, ...rest] = visible.filter(col => !isActionColumn(col));
+  const actionCols = visible.filter(isActionColumn);
+
+  return (
+    <div className="space-y-3">
+      {titleCol && <div className="min-w-0 text-sm">{renderCell(titleCol, row)}</div>}
+      {rest.length > 0 && (
+        <dl className="space-y-2 border-t border-slate-100 dark:border-neutral-800/70 pt-3 text-sm">
+          {rest.map((col, idx) => (
+            <div key={idx} className="flex items-start justify-between gap-4">
+              <dt className="shrink-0 pt-0.5 text-xs text-slate-500 dark:text-neutral-400">{col.mobileLabel || col.header}</dt>
+              <dd className="min-w-0 flex justify-end text-right break-words text-slate-700 dark:text-neutral-300 [&>*]:max-w-full">
+                {renderCell(col, row)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {actionCols.length > 0 && (
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 dark:border-neutral-800/70 pt-3">
+          {actionCols.map((col, idx) => <div key={idx}>{renderCell(col, row)}</div>)}
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const Table = ({
   columns,
   data = [],
@@ -49,7 +90,7 @@ export const Table = ({
       )}
 
       {/* Desktop / Tablet Table View */}
-      <div className={`${cardRender ? 'hidden md:block' : 'block'} bg-white dark:bg-neutral-950 rounded-xl border border-slate-200 dark:border-neutral-800 overflow-hidden`}>
+      <div className={`hidden md:block bg-white dark:bg-neutral-950 rounded-xl border border-slate-200 dark:border-neutral-800 overflow-hidden`}>
         <div className="overflow-x-auto scrollbar-thin">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -70,7 +111,7 @@ export const Table = ({
                   >
                     {columns.map((col, colIdx) => (
                       <td key={colIdx} className={`py-3 px-3 sm:px-4 whitespace-nowrap ${col.className || ''}`}>
-                        {col.render ? col.render(row) : row[col.accessor] !== undefined ? row[col.accessor] : '—'}
+                        {renderCell(col, row)}
                       </td>
                     ))}
                   </tr>
@@ -88,27 +129,25 @@ export const Table = ({
         )}
       </div>
 
-      {/* Mobile Card View (Fallback for small screens when cardRender is provided) */}
-      {cardRender && (
-        <div className="md:hidden space-y-3">
-          {paginatedData.length > 0 ? (
-            paginatedData.map((row, rowIdx) => (
-              <div 
-                key={row.id || row.code || rowIdx}
-                onClick={() => onRowClick && onRowClick(row)}
-                className={`bg-white dark:bg-neutral-950 rounded-xl border border-slate-200 dark:border-neutral-800 p-4 ${onRowClick ? 'cursor-pointer active:bg-slate-50 dark:active:bg-neutral-900 transition-colors' : ''}`}
-              >
-                {cardRender(row)}
-              </div>
-            ))
-          ) : (
-            <div className="bg-white dark:bg-neutral-950 rounded-xl border border-slate-200 dark:border-neutral-800 p-8 text-center text-slate-400 flex flex-col items-center gap-2">
-              <Inbox className="w-8 h-8 text-slate-300 dark:text-slate-600" strokeWidth={1.75} />
-              <p className="text-sm">{emptyMessage}</p>
+      {/* Phone card view */}
+      <div className="md:hidden space-y-3">
+        {paginatedData.length > 0 ? (
+          paginatedData.map((row, rowIdx) => (
+            <div 
+              key={row.id || row.code || rowIdx}
+              onClick={() => onRowClick && onRowClick(row)}
+              className={`bg-white dark:bg-neutral-950 rounded-xl border border-slate-200 dark:border-neutral-800 p-4 ${onRowClick ? 'cursor-pointer active:bg-slate-50 dark:active:bg-neutral-900 transition-colors' : ''}`}
+            >
+              {cardRender ? cardRender(row) : <AutoCard columns={columns} row={row} />}
             </div>
-          )}
-        </div>
-      )}
+          ))
+        ) : (
+          <div className="bg-white dark:bg-neutral-950 rounded-xl border border-slate-200 dark:border-neutral-800 p-8 text-center text-slate-400 flex flex-col items-center gap-2">
+            <Inbox className="w-8 h-8 text-slate-300 dark:text-slate-600" strokeWidth={1.75} />
+            <p className="text-sm">{emptyMessage}</p>
+          </div>
+        )}
+      </div>
 
       {/* Pagination Footer */}
       {totalPages > 1 && (

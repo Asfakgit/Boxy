@@ -391,14 +391,14 @@ export const POS = () => {
             </div>
 
             {/* Cart Items List */}
-            <div className="space-y-2 max-h-60 sm:max-h-72 lg:max-h-[calc(100dvh-420px)] overflow-y-auto pr-1">
+            <div className="space-y-2 sm:max-h-72 lg:max-h-[calc(100dvh-420px)] sm:overflow-y-auto sm:pr-1">
               {cart.map(item => (
-                <div key={item.productCode} className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 text-xs gap-1.5">
-                  <div className="flex-1 min-w-0 pr-1">
+                <div key={item.productCode} className="flex flex-wrap sm:flex-nowrap items-center justify-between p-2.5 sm:p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 text-xs gap-x-1.5 gap-y-2">
+                  <div className="w-full sm:w-auto sm:flex-1 min-w-0 sm:pr-1">
                     <p className="font-bold text-slate-800 dark:text-slate-100 truncate">{item.productName}</p>
                     <p className="text-[11px] text-slate-400">{fmt(item.unitPrice)} each</p>
                   </div>
-                  <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                  <div className="flex w-full sm:w-auto items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => updateCartQuantity(item.productCode, -1)}
@@ -428,7 +428,7 @@ export const POS = () => {
                     >
                       <Plus className="w-3 h-3" />
                     </button>
-                    <span className="w-14 sm:w-16 text-right font-bold text-slate-900 dark:text-white shrink-0 truncate">
+                    <span className="ml-auto sm:ml-0 sm:w-16 text-right text-sm sm:text-xs font-bold text-slate-900 dark:text-white shrink-0 sm:truncate">
                       {fmt(item.unitPrice * (Number(item.quantity) || 1))}
                     </span>
                     <button
@@ -609,10 +609,10 @@ export const POS = () => {
                     variant="primary"
                     onClick={handleCheckout}
                     isLoading={isLoading}
-                    className="flex-[2] text-sm"
+                    className="flex-[2] text-sm whitespace-nowrap"
                     icon={CheckCircle2}
                   >
-                    Complete ({fmt(totalAmount)})
+                    <span className="min-[400px]:hidden">Done · </span><span className="hidden min-[400px]:inline">Complete (</span>{fmt(totalAmount)}<span className="hidden min-[400px]:inline">)</span>
                   </Button>
                 </div>
               </div>

@@ -275,7 +275,7 @@ export const OrdersHistory = () => {
       {/* Header with Cloud Sync, Open Sheet, and Export PDF */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">Orders & Invoices History</h2>
+          <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white">Orders & Invoices History</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Complete audit log of all completed POS checkouts, stored directly in Google Sheets
           </p>

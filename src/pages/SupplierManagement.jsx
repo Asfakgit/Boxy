@@ -188,22 +188,24 @@ export const SupplierManagement = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">Supplier & Vendor Directory</h2>
+          <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white">Supplier & Vendor Directory</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Manage your kitchen raw material vendors, wholesale suppliers, and pending bills
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 [&>*]:flex-1 [&>*]:whitespace-nowrap sm:[&>*]:flex-none">
           <Button
             onClick={() => navigate('/reports?tab=supplier-ledger')}
             variant="outline"
             icon={FileText}
             className="text-xs"
           >
-            Vendor Ledgers & Statements
+            <span className="sm:hidden">Ledgers</span>
+            <span className="hidden sm:inline">Vendor Ledgers & Statements</span>
           </Button>
           <Button onClick={() => openAddModal()} variant="primary" icon={Plus}>
-            Add New Supplier
+            <span className="sm:hidden">Add Supplier</span>
+            <span className="hidden sm:inline">Add New Supplier</span>
           </Button>
         </div>
       </div>
