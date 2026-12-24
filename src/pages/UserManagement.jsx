@@ -118,6 +118,19 @@ const ApproveForm = ({ user, onSaved, onCancel }) => {
   );
 };
 
+/** Someone waiting for the administrator; `children` are the answer buttons. */
+const RequestRow = ({ user, requestedAt, children }) => (
+  <li className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="min-w-0">
+      <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{user.name}</p>
+      <p className="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
+        Username: {user.username} · {new Date(requestedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
+      </p>
+    </div>
+    <div className="flex items-center gap-2">{children}</div>
+  </li>
+);
+
 export const UserManagement = () => {
   const { showToast, showConfirmDialog } = useApp();
   const { manageUsers, openUserSheet } = useAuth();
@@ -196,7 +209,22 @@ export const UserManagement = () => {
     onConfirm: () => runAction('deleteUser', { id: user.id }, user.pending ? 'Request rejected' : 'Login deleted')
   });
 
+  const answerReset = (user, approve) => runAction(
+    'answerPasswordReset',
+    { id: user.id, approve },
+    approve ? `${user.name} can sign in with the new password` : 'Request rejected'
+  );
+
+  const handleApproveReset = (user) => showConfirmDialog({
+    title: 'Allow this new password?',
+    message: `Ask ${user.name} first if they sent this request. The new password replaces the old one, and they are signed out on every device.`,
+    type: 'danger',
+    confirmText: 'Allow',
+    onConfirm: () => answerReset(user, true)
+  });
+
   const requests = (users || []).filter(u => u.pending);
+  const resets = (users || []).filter(u => u.resetRequestedAt);
   const approved = (users || []).filter(u => !u.pending);
 
   return (
@@ -228,18 +256,23 @@ export const UserManagement = () => {
         <Card title={`Waiting for approval (${requests.length})`} subtitle="They cannot sign in until you give access">
           <ul className="divide-y divide-slate-100 dark:divide-neutral-800 -my-3">
             {requests.map(user => (
-              <li key={user.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{user.name}</p>
-                  <p className="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
-                    Username: {user.username} · {new Date(user.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button size="sm" icon={Check} onClick={() => setApproving(user)}>Give access</Button>
-                  <Button size="sm" variant="secondary" icon={X} onClick={() => handleDelete(user)}>Reject</Button>
-                </div>
-              </li>
+              <RequestRow key={user.id} user={user} requestedAt={user.createdAt}>
+                <Button size="sm" icon={Check} onClick={() => setApproving(user)}>Give access</Button>
+                <Button size="sm" variant="secondary" icon={X} onClick={() => handleDelete(user)}>Reject</Button>
+              </RequestRow>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {resets.length > 0 && (
+        <Card title={`Forgot password (${resets.length})`} subtitle="The old password works until you allow the new one">
+          <ul className="divide-y divide-slate-100 dark:divide-neutral-800 -my-3">
+            {resets.map(user => (
+              <RequestRow key={user.id} user={user} requestedAt={user.resetRequestedAt}>
+                <Button size="sm" icon={Check} onClick={() => handleApproveReset(user)}>Allow</Button>
+                <Button size="sm" variant="secondary" icon={X} onClick={() => answerReset(user, false)}>Reject</Button>
+              </RequestRow>
             ))}
           </ul>
         </Card>

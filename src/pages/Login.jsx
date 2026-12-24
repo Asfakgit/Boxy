@@ -5,8 +5,8 @@ import { useTheme } from '../context/ThemeContext';
 import { useBackHandler } from '../hooks/useBackHandler';
 import { exitApp, isNative } from '../utils/nativeBridge';
 import { AdminSetupDialog } from '../components/admin/AdminSetupDialog';
-import { SignUpDialog } from '../components/admin/SignUpDialog';
-import { IS_ADMIN_AREA, goToAdminArea, goToCompanyArea } from '../utils/area';
+import { AccountRequestForm } from '../components/admin/AccountRequestForm';
+import { Modal } from '../components/ui/Modal';
 import logoImg from '../assets/logo.jpeg';
 import {
   Lock,
@@ -16,7 +16,6 @@ import {
   AlertCircle,
   ArrowRight,
   Loader2,
-  UserPlus,
   Sun,
   Moon
 } from 'lucide-react';
@@ -34,6 +33,15 @@ const CheckMark = () => (
   </svg>
 );
 
+// Resetting a forgotten administrator login is rare, so the screen has no link to
+// it: open /admin?setup instead.
+const setupFromAddress = () => (new URLSearchParams(window.location.search).has('setup') ? 'setup' : null);
+
+const TABS = [
+  { id: 'signin', label: 'Sign in' },
+  { id: 'register', label: 'Register' }
+];
+
 export const Login = () => {
   const { authenticate, startSession, notice } = useAuth();
   const { data } = useApp();
@@ -46,17 +54,23 @@ export const Login = () => {
   const [errorKey, setErrorKey] = useState(0);
   // idle → loading → success → leaving  (or back to idle on error)
   const [status, setStatus] = useState('idle');
-  const [dialog, setDialog] = useState(null); // null | 'setup' | 'signup'
+  const [tab, setTab] = useState('signin'); // 'signin' | 'register'
+  const [dialog, setDialog] = useState(setupFromAddress); // null | 'setup' | 'forgot'
   const timers = useRef([]);
 
-  const logoSrc = (!IS_ADMIN_AREA && data?.settings?.logo) || logoImg;
+  const logoSrc = data?.settings?.logo || logoImg;
   const companyName = data?.settings?.companyName || 'Ashvo POS';
   const busy = status !== 'idle';
 
-  // Back button: admin sign-in returns to the company one, which closes the app.
-  useBackHandler(true, IS_ADMIN_AREA ? goToCompanyArea : exitApp);
+  // Back button: return from Register, otherwise close the app.
+  useBackHandler(true, tab === 'register' ? () => setTab('signin') : exitApp);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  // Open the setup window once, not again after the next sign-out.
+  useEffect(() => {
+    if (window.location.search) window.history.replaceState(window.history.state, '', window.location.pathname);
+  }, []);
 
   const later = (fn, ms) => {
     timers.current.push(setTimeout(fn, ms));
@@ -75,7 +89,7 @@ export const Login = () => {
       setStatus('idle');
       setError(res.error);
       setErrorKey(k => k + 1);
-      if (res.needsSetup && IS_ADMIN_AREA) setDialog('setup');
+      if (res.needsSetup) setDialog('setup');
       return;
     }
     setStatus('success');
@@ -83,13 +97,19 @@ export const Login = () => {
     later(() => startSession(res.session), SUCCESS_HOLD + EXIT_DURATION);
   };
 
+  const returnToSignIn = (requestedUsername) => {
+    setUsername(requestedUsername);
+    setPassword('');
+    setError('');
+    setDialog(null);
+    setTab('signin');
+  };
+
   const inputClass =
     'w-full h-12 pl-11 pr-4 text-[15px] rounded-xl border bg-slate-50 dark:bg-neutral-900 ' +
     'border-slate-200 dark:border-neutral-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-neutral-500 ' +
     'outline-none transition-[border-color,box-shadow,background-color] duration-200 ' +
     'focus:border-indigo-500 focus:bg-white dark:focus:bg-neutral-950 focus:ring-4 focus:ring-indigo-500/15 disabled:opacity-60';
-
-  const footerLinkClass = 'underline underline-offset-2 hover:text-slate-600 dark:hover:text-neutral-300';
 
   const iconClass =
     'absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400 transition-colors duration-200 ' +
@@ -143,10 +163,10 @@ export const Login = () => {
               </div>
             </div>
             <h1 className="mt-5 text-2xl font-semibold tracking-tight animate-fadeUp" style={stagger(0)}>
-              {IS_ADMIN_AREA ? 'Admin sign in' : 'Welcome back'}
+              {tab === 'register' ? 'Create an account' : 'Welcome back'}
             </h1>
             <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400 animate-fadeUp" style={stagger(1)}>
-              {IS_ADMIN_AREA ? 'Decide who can use Ashvo POS' : `Sign in to ${companyName}`}
+              {tab === 'register' ? 'Use Ashvo POS for your company' : `Sign in to ${companyName}`}
             </p>
           </div>
 
@@ -158,7 +178,29 @@ export const Login = () => {
             }`}
             style={errorKey > 0 ? undefined : stagger(1)}
           >
-            {error && (
+            <div role="tablist" className="mb-5 grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-neutral-900">
+              {TABS.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === id}
+                  disabled={busy}
+                  onClick={() => { setTab(id); setError(''); }}
+                  className={`h-10 rounded-lg text-sm font-medium transition-colors ${
+                    tab === id
+                      ? 'bg-white dark:bg-neutral-800 text-slate-900 dark:text-white shadow-sm'
+                      : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {tab === 'register' && <AccountRequestForm onDone={returnToSignIn} />}
+
+            {tab === 'signin' && error && (
               <div
                 role="alert"
                 className="mb-4 flex items-center gap-2.5 rounded-xl border border-rose-200 dark:border-rose-900/70 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-3 text-sm text-rose-700 dark:text-rose-300 animate-slideIn"
@@ -168,7 +210,7 @@ export const Login = () => {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            {tab === 'signin' && <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               <div className={errorKey > 0 ? '' : 'animate-fadeUp'} style={errorKey > 0 ? undefined : stagger(2)}>
                 <label htmlFor="login-username" className="block text-sm font-medium text-slate-700 dark:text-neutral-300 mb-1.5">
                   Username
@@ -221,6 +263,16 @@ export const Login = () => {
                     {showPassword ? <EyeOff className="w-[18px] h-[18px]" /> : <Eye className="w-[18px] h-[18px]" />}
                   </button>
                 </div>
+                <div className="mt-2 text-right">
+                  <button
+                    type="button"
+                    onClick={() => setDialog('forgot')}
+                    disabled={busy}
+                    className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
               </div>
 
               <div className={errorKey > 0 ? 'pt-1' : 'pt-1 animate-fadeUp'} style={errorKey > 0 ? undefined : stagger(4)}>
@@ -253,41 +305,19 @@ export const Login = () => {
                   )}
                 </button>
               </div>
-            </form>
-
-            {!IS_ADMIN_AREA && (
-              <button
-                type="button"
-                onClick={() => setDialog('signup')}
-                disabled={busy}
-                className="mt-3 w-full h-12 rounded-xl flex items-center justify-center gap-2 text-[15px] font-medium border border-slate-200 dark:border-neutral-800 text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-900 transition-colors disabled:opacity-60"
-              >
-                <UserPlus className="w-[18px] h-[18px]" />
-                Create new user
-              </button>
-            )}
+            </form>}
           </div>
 
           <p className="mt-6 text-center text-xs text-slate-400 dark:text-neutral-500 animate-fadeIn" style={{ animationDelay: '500ms' }}>
-            {IS_ADMIN_AREA ? (
-              <>
-                <button type="button" onClick={goToCompanyArea} className={footerLinkClass}>Company sign in</button>
-                <span aria-hidden="true"> · </span>
-                <button type="button" onClick={() => setDialog('setup')} className={footerLinkClass}>Administrator setup</button>
-              </>
-            ) : (
-              <>
-                Ashvo POS
-                <span aria-hidden="true"> · </span>
-                <button type="button" onClick={goToAdminArea} className={footerLinkClass}>Admin page</button>
-              </>
-            )}
+            Ashvo POS
           </p>
         </div>
       </main>
 
       <AdminSetupDialog isOpen={dialog === 'setup'} onClose={() => setDialog(null)} />
-      <SignUpDialog isOpen={dialog === 'signup'} onClose={() => setDialog(null)} />
+      <Modal isOpen={dialog === 'forgot'} onClose={() => setDialog(null)} title="Forgot password" subtitle="Choose a new password" maxWidth="max-w-sm">
+        <AccountRequestForm isReset initialUsername={username} onDone={returnToSignIn} />
+      </Modal>
     </div>
   );
 };

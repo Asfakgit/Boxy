@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { accountRequest, createStore, onAccessLost } from '../services/apiService';
-import { IS_ADMIN_AREA, goToAdminArea } from '../utils/area';
+import { IS_ADMIN_AREA, goToAdminArea, goToCompanyArea } from '../utils/area';
+import { isNative } from '../utils/nativeBridge';
 
 const AuthContext = createContext();
 
-// Separate sign-ins, so the admin page and a company can be open side by side.
+// Separate sessions, so the admin page and a company can be open side by side.
 const COMPANY_SESSION_KEY = 'boxy_session_v3';
 const ADMIN_SESSION_KEY = 'boxy_admin_session_v1';
 const SESSION_STORAGE_KEY = IS_ADMIN_AREA ? ADMIN_SESSION_KEY : COMPANY_SESSION_KEY;
@@ -23,19 +24,27 @@ const createSession = ({ token, user }) => {
 
 const isAdministratorSession = (session) => session.user?.role === 'Administrator';
 
-/** The administrator always works in the admin area. */
-const continueInAdminArea = (session) => {
-  localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ ...session, sheet: session.ownSheet }));
-  localStorage.removeItem(COMPANY_SESSION_KEY);
-  goToAdminArea();
+const belongsInThisArea = (session) => isAdministratorSession(session) === IS_ADMIN_AREA;
+
+/** The administrator works in the admin area, everyone else in the company area. */
+const continueInOtherArea = (session) => {
+  const key = IS_ADMIN_AREA ? COMPANY_SESSION_KEY : ADMIN_SESSION_KEY;
+  localStorage.setItem(key, JSON.stringify({ ...session, sheet: session.ownSheet }));
+  if (IS_ADMIN_AREA) goToCompanyArea();
+  else goToAdminArea();
 };
 
 const readSession = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY));
-    if (!saved?.token || !saved.sheet?.id) return null;
-    if (!IS_ADMIN_AREA && isAdministratorSession(saved)) {
-      continueInAdminArea(saved); // signed in before the admin page was separate
+    if (!saved?.token || !saved.sheet?.id) {
+      // The phone app always starts in the company area and has no second tab.
+      if (!IS_ADMIN_AREA && isNative() && localStorage.getItem(ADMIN_SESSION_KEY)) goToAdminArea();
+      return null;
+    }
+    if (!belongsInThisArea(saved)) {
+      localStorage.removeItem(SESSION_STORAGE_KEY); // saved before the areas were split
+      continueInOtherArea(saved);
       return null;
     }
     return saved;
@@ -67,11 +76,7 @@ export const AuthProvider = ({ children }) => {
   /** Check the login with the server. Pass the result to startSession(). */
   const authenticate = useCallback(async (username, password) => {
     try {
-      const session = createSession(await accountRequest('login', { username, password }));
-      if (IS_ADMIN_AREA && !isAdministratorSession(session)) {
-        return { success: false, error: 'This is not an administrator login. Use the company sign-in instead.' };
-      }
-      return { success: true, session };
+      return { success: true, session: createSession(await accountRequest('login', { username, password })) };
     } catch (err) {
       return { success: false, error: err.message, needsSetup: err.code === 'SETUP' };
     }
@@ -86,10 +91,10 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  /** Sign-up from the login screen. The administrator has to approve it. */
-  const requestAccess = async (name, username, password) => {
+  /** Registration or a forgotten password. The administrator has to approve it. */
+  const sendAccountRequest = async (action, payload) => {
     try {
-      await accountRequest('requestAccess', { name, username, password });
+      await accountRequest(action, payload);
       return { success: true };
     } catch (err) {
       return { success: false, error: err.message };
@@ -98,8 +103,8 @@ export const AuthProvider = ({ children }) => {
 
   const startSession = useCallback((next) => {
     relockAdmin();
-    if (!IS_ADMIN_AREA && isAdministratorSession(next)) {
-      continueInAdminArea(next);
+    if (!belongsInThisArea(next)) {
+      continueInOtherArea(next);
       return;
     }
     setNotice('');
@@ -157,7 +162,7 @@ export const AuthProvider = ({ children }) => {
         notice,
         authenticate,
         createAdministrator,
-        requestAccess,
+        sendAccountRequest,
         startSession,
         logout,
         changeCredentials,

@@ -19,7 +19,7 @@
  * First-time setup (see README "Users and separate Google Sheets"):
  *  1. Deploy as a web app: execute as "Me", access "Anyone"
  *  2. Run setupAdmin() from the editor, approve the permissions and copy the code
- *  3. On the app's admin page (/admin), open "Administrator setup" and enter the code
+ *  3. Open the app's address followed by /admin?setup and enter the code
  */
 
 // Original Google Sheet, holding Boxy Cloud Kitchen's data. In the app, add Boxy
@@ -118,6 +118,7 @@ const LOGIN_BLOCK_SECONDS = 600;
 const SETUP_CODE_MINUTES = 30;
 const MAX_PENDING_USERS = 50;
 const MAX_SIGNUPS_PER_HOUR = 20;
+const MAX_RESETS_PER_HOUR = 20;
 
 /**
  * Error with a code the app understands:
@@ -133,8 +134,8 @@ function codedError(code, message) {
 
 /**
  * Run from the editor to create the administrator, or to reset a forgotten
- * admin login. It prints a one-time code to enter on the app's
- * admin page (/admin) under "Administrator setup", where the username and password are chosen.
+ * admin login. It prints a one-time code to enter in the app at /admin?setup,
+ * where the username and password are chosen.
  */
 function setupAdmin() {
   const props = PropertiesService.getScriptProperties();
@@ -147,7 +148,7 @@ function setupAdmin() {
     salt: salt, hash: hashPassword(code, salt), attempts: 0, expires: Date.now() + SETUP_CODE_MINUTES * 60000
   }));
   Logger.log('Setup code: ' + code.slice(0, 4) + '-' + code.slice(4));
-  Logger.log('On the app\'s admin page (/admin), open "Administrator setup" and enter it within ' + SETUP_CODE_MINUTES + ' minutes.');
+  Logger.log('Open the app\'s address followed by /admin?setup and enter it within ' + SETUP_CODE_MINUTES + ' minutes.');
 }
 
 /** Uses the one-time code to create (or reset) the administrator, and signs in. */
@@ -211,14 +212,24 @@ function hashPassword(password, salt) {
   return digest;
 }
 
-/** Sets the password and signs the user out everywhere (version is in each token). */
-function setPassword(user, password) {
+function saltAndHash(password) {
   if (String(password || '').length < MIN_PASSWORD_LENGTH) {
     throw new Error('Password must be at least ' + MIN_PASSWORD_LENGTH + ' characters.');
   }
-  user.salt = Utilities.getUuid();
-  user.hash = hashPassword(password, user.salt);
+  const salt = Utilities.getUuid();
+  return { salt: salt, hash: hashPassword(password, salt) };
+}
+
+/** Puts a password in use and signs the user out everywhere (version is in each token). */
+function applyPassword(user, saltedHash) {
+  user.salt = saltedHash.salt;
+  user.hash = saltedHash.hash;
   user.version = Number(user.version || 0) + 1;
+  delete user.reset; // an older reset request must not replace this password later
+}
+
+function setPassword(user, password) {
+  applyPassword(user, saltAndHash(password));
 }
 
 function signToken(body) {
@@ -261,6 +272,7 @@ function describeUser(user) {
     role: user.role,
     active: user.active,
     pending: Boolean(user.pending),
+    resetRequestedAt: user.reset ? user.reset.requestedAt : null,
     createdAt: user.createdAt,
     sheet: user.sheetId
       ? { id: user.sheetId, url: sheetUrlFor(user.sheetId), isMain: user.sheetId === SPREADSHEET_ID }
@@ -268,9 +280,12 @@ function describeUser(user) {
   };
 }
 
+const loginFailuresKey = (username) =>
+  'login-fail:' + Utilities.base64EncodeWebSafe(usernameKey(username)).slice(0, 200);
+
 function loginUser(username, password) {
   const cache = CacheService.getScriptCache();
-  const key = 'login-fail:' + Utilities.base64EncodeWebSafe(usernameKey(username)).slice(0, 200);
+  const key = loginFailuresKey(username);
   const failures = Number(cache.get(key) || 0);
   if (failures >= MAX_LOGIN_FAILURES) throw new Error('Too many wrong attempts. Try again in 10 minutes.');
 
@@ -281,6 +296,9 @@ function loginUser(username, password) {
   const user = users.find(u => usernameKey(u.username) === usernameKey(username));
   if (!user || hashPassword(password, user.salt) !== user.hash) {
     cache.put(key, String(failures + 1), LOGIN_BLOCK_SECONDS);
+    if (user && user.reset && hashPassword(password, user.reset.salt) === user.reset.hash) {
+      throw new Error('Your new password is waiting for the administrator to approve it.');
+    }
     throw new Error('Incorrect username or password');
   }
   if (user.pending) throw new Error('Your request is waiting for the administrator to approve it.');
@@ -380,6 +398,48 @@ function requestAccess(payload) {
   return { requested: true };
 }
 
+/**
+ * "Forgot password?" on the login screen (no login needed). It only stores a
+ * request: the old password keeps working until the administrator approves.
+ */
+function requestPasswordReset(payload) {
+  const cache = CacheService.getScriptCache();
+  const recent = Number(cache.get('resets') || 0);
+  if (recent >= MAX_RESETS_PER_HOUR) {
+    throw new Error('Too many requests right now. Try again later or contact the administrator.');
+  }
+  cache.put('resets', String(recent + 1), 3600);
+
+  const password = String(payload.password || '');
+  if (password.length > 100) throw new Error('That password is too long.');
+  const user = readAllUsers().find(u => usernameKey(u.username) === usernameKey(payload.username));
+  // The administrator uses setupAdmin instead.
+  if (!user || user.id === ADMIN_ID) throw new Error('No company login has that username.');
+  if (user.pending) throw new Error('Your request is waiting for the administrator to approve it.');
+  if (!user.active) throw new Error('This login is turned off. Contact your administrator.');
+  // Never replaced by a later request, which could come from someone else.
+  if (user.reset) {
+    throw new Error('A new password is already waiting for approval. If you did not ask for it, tell the administrator to reject it.');
+  }
+  user.reset = Object.assign(saltAndHash(password), { requestedAt: new Date().toISOString() });
+  writeUser(user);
+  return { requested: true };
+}
+
+/** Administrator accepts or rejects a requested new password. */
+function answerPasswordReset(payload) {
+  const user = readUser(payload.id);
+  if (!user || !user.reset) throw new Error('This request was already handled.');
+  if (payload.approve === true) {
+    applyPassword(user, user.reset);
+    CacheService.getScriptCache().remove(loginFailuresKey(user.username));
+  } else {
+    delete user.reset;
+  }
+  writeUser(user);
+  return describeUser(user);
+}
+
 /** Administrator accepts a sign-up: the user gets a sheet and can sign in. */
 function approveUser(payload) {
   const user = readUser(payload.id);
@@ -446,6 +506,9 @@ function handleAccountAction(action, payload, user) {
     case 'approveUser':
       requireAdmin(user);
       return withLock(() => approveUser(payload));
+    case 'answerPasswordReset':
+      requireAdmin(user);
+      return withLock(() => answerPasswordReset(payload));
     case 'deleteUser':
       requireAdmin(user);
       return withLock(() => deleteUser(payload.id));
@@ -617,6 +680,9 @@ function doPost(e) {
 
     if (action === 'requestAccess') {
       return createJSONResponse({ status: 'success', data: withLock(() => requestAccess(payload)) });
+    }
+    if (action === 'requestPasswordReset') {
+      return createJSONResponse({ status: 'success', data: withLock(() => requestPasswordReset(payload)) });
     }
 
     const user = requireUser(payload.token);

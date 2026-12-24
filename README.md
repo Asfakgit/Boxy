@@ -19,13 +19,15 @@ First-time setup:
 2. Paste `backend/Code.gs` into the Apps Script project and save.
 3. **Deploy > New deployment > Web app**, execute as **Me**, access **Anyone**. Put the new URL in `.env` as `VITE_GOOGLE_SCRIPT_URL`, then rebuild the app.
 4. Select `setupAdmin` in the editor, click **Run** and approve the permissions. Copy the setup code from the log.
-5. On the app's admin page (`/admin`), open **Administrator setup**, enter the code and choose the administrator username and password. To reset a forgotten administrator password later, repeat steps 4 and 5.
+5. Open the app's address followed by `/admin?setup`, enter the code and choose the administrator username and password. To reset a forgotten administrator password later, repeat steps 4 and 5.
 6. Once every device has the new app, archive the old deployment. Until then, anyone with the old URL can read and change the main sheet without a login.
 
-The admin page has its own sign-in and shows only users. It can stay open in its own tab next to the POS. New users arrive in two ways:
+Everyone uses the same sign-in screen. The administrator login opens the admin page (`/admin`), which shows only users; any other login opens that company's POS. Both can stay open in separate tabs. New users arrive in two ways:
 
-- They press **Create new user** on the login screen. They cannot sign in until you press **Give access** on the admin page.
+- They use **Register** on the sign-in screen. They cannot sign in until you press **Give access** on the admin page.
 - You press **Create new user** on the admin page.
+
+**Forgot password?** on the sign-in screen also sends you a request. The old password keeps working until you press **Allow**; ask the user first if they sent it.
 
 Choosing a sheet:
 

@@ -1,5 +1,5 @@
 /**
- * The app has two separate areas, each with its own sign-in:
+ * The app has two areas behind one sign-in screen; the login decides which one opens:
  *   /       companies using the POS
  *   /admin  the administrator, who decides who gets access
  * They can be open side by side in different tabs. Moving between them is a full
