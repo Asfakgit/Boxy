@@ -62,30 +62,37 @@ export const AdminPanel = () => {
   });
 
   return (
-    <div className="flex flex-col h-dvh bg-slate-50 dark:bg-black text-slate-800 dark:text-neutral-100">
-      <header className="shrink-0 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 pt-safe px-safe">
-        <div className="h-16 max-w-5xl mx-auto flex items-center justify-between gap-3 px-3 sm:px-6">
-          <div className="flex items-center gap-3 min-w-0">
-            <img src={logoImg} alt="Ashvo POS" className="w-9 h-9 rounded-xl object-cover shrink-0" />
-            <div className="min-w-0">
-              <h1 className="text-base font-semibold text-brand leading-tight">Ashvo POS Admin</h1>
-              <p className="text-xs text-slate-500 dark:text-neutral-500 truncate">Signed in as {currentUser.username}</p>
+    <div className="relative isolate flex flex-col h-dvh overflow-hidden bg-slate-50 dark:bg-black text-slate-800 dark:text-neutral-100">
+      {/* Soft brand glow, as on the sign-in screen */}
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div className="absolute -top-40 -left-32 w-96 h-96 rounded-full bg-indigo-400/15 dark:bg-indigo-600/20 blur-3xl" />
+        <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-purple-300/20 dark:bg-purple-600/15 blur-3xl" />
+      </div>
+      <header className="shrink-0 border-b border-slate-200 dark:border-neutral-800 bg-white/80 dark:bg-neutral-950/70 pt-safe px-safe">
+        <div className="px-3 sm:px-6">
+          <div className="h-16 max-w-6xl mx-auto flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <img src={logoImg} alt="Ashvo POS" className="w-9 h-9 rounded-xl object-cover shrink-0" />
+              <div className="min-w-0">
+                <h1 className="text-base font-semibold text-brand leading-tight">Ashvo POS Admin</h1>
+                <p className="text-xs text-slate-500 dark:text-neutral-500 truncate">Signed in as {currentUser.username}</p>
+              </div>
             </div>
-          </div>
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <Button variant="ghost" icon={theme === 'dark' ? Sun : Moon} onClick={toggleTheme} aria-label="Toggle theme" />
-            <Button variant="ghost" icon={KeyRound} onClick={() => setChangingLogin(true)} aria-label="Change login">
-              <span className="hidden sm:inline">Change login</span>
-            </Button>
-            <Button variant="ghost" icon={LogOut} onClick={confirmLogout} aria-label="Log out">
-              <span className="hidden sm:inline">Log out</span>
-            </Button>
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+              <Button variant="ghost" icon={theme === 'dark' ? Sun : Moon} onClick={toggleTheme} aria-label="Toggle theme" />
+              <Button variant="ghost" icon={KeyRound} onClick={() => setChangingLogin(true)} aria-label="Change login">
+                <span className="hidden sm:inline">Change login</span>
+              </Button>
+              <Button variant="ghost" icon={LogOut} onClick={confirmLogout} aria-label="Log out">
+                <span className="hidden sm:inline">Log out</span>
+              </Button>
+            </div>
           </div>
         </div>
       </header>
 
       <main className="flex-1 overflow-y-auto overscroll-contain px-3 sm:px-6 py-6 pb-[calc(1.5rem+var(--safe-bottom))]">
-        <UserManagement />
+        <div className="max-w-6xl mx-auto"><UserManagement /></div>
       </main>
 
       <Modal isOpen={changingLogin} onClose={() => setChangingLogin(false)} title="Change login" subtitle="Your administrator username and password" maxWidth="max-w-sm">

@@ -11,6 +11,7 @@ import { ErrorText, Field, TextInput } from '../ui/FormField';
 export const AccountRequestForm = ({ isReset = false, initialUsername = '', onDone }) => {
   const { sendAccountRequest } = useAuth();
   const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [username, setUsername] = useState(initialUsername);
   const [password, setPassword] = useState('');
   const [repeat, setRepeat] = useState('');
@@ -29,7 +30,7 @@ export const AccountRequestForm = ({ isReset = false, initialUsername = '', onDo
     setError('');
     const res = await (isReset
       ? sendAccountRequest('requestPasswordReset', { username, password })
-      : sendAccountRequest('requestAccess', { name, username, password }));
+      : sendAccountRequest('requestAccess', { name, email, username, password }));
     setSending(false);
     if (res.success) setSent(true);
     else setError(res.error);
@@ -57,7 +58,12 @@ export const AccountRequestForm = ({ isReset = false, initialUsername = '', onDo
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {!isReset && (
-        <Field label="Company name" hint="Shown on your bills."><TextInput required maxLength={60} autoCapitalize="words" value={name} onChange={setName} /></Field>
+        <>
+          <Field label="Company name" hint="Shown on your bills."><TextInput required maxLength={60} autoCapitalize="words" value={name} onChange={setName} /></Field>
+          <Field label="Gmail address" hint="Each Gmail can have only one account.">
+            <TextInput required type="email" maxLength={100} autoComplete="email" placeholder="name@gmail.com" value={email} onChange={setEmail} />
+          </Field>
+        </>
       )}
       <Field label="Username"><TextInput required maxLength={40} value={username} onChange={setUsername} /></Field>
       <Field label={`${isReset ? 'New password' : 'Password'} (at least 6 characters)`}>

@@ -204,6 +204,23 @@ function assertUsernameFree(username, ownId) {
   }
 }
 
+/** The same inbox gives the same key: Gmail ignores capitals, dots and "+anything". */
+function gmailKey(email) {
+  const match = String(email || '').trim().toLowerCase().match(/^([a-z0-9.]+)(?:\+[^@\s]*)?@(?:gmail|googlemail)\.com$/);
+  const inbox = match ? match[1].replace(/\./g, '') : '';
+  return inbox ? inbox + '@gmail.com' : '';
+}
+
+/** Returns the address to store. Each Gmail account can have only one login. */
+function claimGmail(email, ownId) {
+  const key = gmailKey(email);
+  if (!key || String(email).length > 100) throw new Error('Enter a Gmail address, like name@gmail.com.');
+  if (readAllUsers().some(u => u.id !== ownId && gmailKey(u.email) === key)) {
+    throw new Error('This Gmail already has an account. Each Gmail can have only one.');
+  }
+  return String(email).trim().toLowerCase();
+}
+
 function hashPassword(password, salt) {
   let digest = String(password);
   for (let i = 0; i < HASH_ROUNDS; i++) {
@@ -269,6 +286,7 @@ function describeUser(user) {
     id: user.id,
     username: user.username,
     name: user.name,
+    email: user.email || '',
     role: user.role,
     active: user.active,
     pending: Boolean(user.pending),
@@ -361,6 +379,7 @@ function createUser(payload) {
   const user = {
     id: 'usr_' + Utilities.getUuid().slice(0, 13),
     username: String(payload.username).trim(),
+    email: claimGmail(payload.email, null),
     name: name, role: ROLE_USER, active: true, version: 0,
     createdAt: new Date().toISOString()
   };
@@ -389,7 +408,8 @@ function requestAccess(payload) {
 
   const user = {
     id: 'usr_' + Utilities.getUuid().slice(0, 13),
-    username: username, name: name, role: ROLE_USER, active: false, pending: true, version: 0,
+    username: username, email: claimGmail(payload.email, null),
+    name: name, role: ROLE_USER, active: false, pending: true, version: 0,
     createdAt: new Date().toISOString()
   };
   setPassword(user, password);
@@ -463,6 +483,10 @@ function updateUser(payload) {
     throw new Error('Use "Change login" for the administrator password. The administrator cannot be turned off or moved to another sheet.');
   }
 
+  // Logins made before Gmail was required may stay without one.
+  if (payload.email !== undefined && (payload.email || user.email)) {
+    user.email = claimGmail(payload.email, user.id);
+  }
   user.name = name;
   user.username = String(payload.username).trim();
   if (payload.active !== undefined) user.active = Boolean(payload.active);

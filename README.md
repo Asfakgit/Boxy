@@ -27,6 +27,8 @@ Everyone uses the same sign-in screen. The administrator login opens the admin p
 - They use **Register** on the sign-in screen. They cannot sign in until you press **Give access** on the admin page.
 - You press **Create new user** on the admin page.
 
+Both ask for a Gmail address, and each Gmail can have only one account. Dots, capitals and `+anything` in the address are ignored. The app does not check that the person owns the Gmail, so check it before giving access.
+
 **Forgot password?** on the sign-in screen also sends you a request. The old password keeps working until you press **Allow**; ask the user first if they sent it.
 
 Choosing a sheet:
