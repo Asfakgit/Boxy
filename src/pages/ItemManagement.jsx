@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
+import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/Button';
 import { Table } from '../components/ui/Table';
 import { Modal } from '../components/ui/Modal';
@@ -57,10 +58,13 @@ export const ItemManagement = () => {
   const [newCategoryType, setNewCategoryType] = useState('products');
   const [isCustomCategoryInput, setIsCustomCategoryInput] = useState(false);
 
+  const { store } = useAuth();
+  const categoriesKey = store.scopedKey('boxy_custom_categories');
+
   // Custom created categories cache (persisted locally so user-defined categories never disappear)
   const [customCreatedCategories, setCustomCreatedCategories] = useState(() => {
     try {
-      const saved = localStorage.getItem('boxy_custom_categories');
+      const saved = localStorage.getItem(categoriesKey);
       return saved ? JSON.parse(saved) : { products: [], materials: [] };
     } catch {
       return { products: [], materials: [] };
@@ -75,7 +79,7 @@ export const ItemManagement = () => {
       if (list.includes(clean)) return prev;
       const next = { ...prev, [type]: [...list, clean] };
       try {
-        localStorage.setItem('boxy_custom_categories', JSON.stringify(next));
+        localStorage.setItem(categoriesKey, JSON.stringify(next));
       } catch (e) {
         console.error('Failed to cache category:', e);
       }
@@ -670,7 +674,7 @@ export const ItemManagement = () => {
             onClick={() => handleOpenModal(null, 'products')}
             variant="primary"
             icon={Plus}
-            className="bg-indigo-600 hover:bg-indigo-700 text-xs shadow-xs"
+            className="bg-brand text-xs shadow-xs"
           >
             Add Menu Item
           </Button>
@@ -924,7 +928,7 @@ export const ItemManagement = () => {
                 render: (r) => r.image ? (
                   <img src={r.image} className="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0" alt="" />
                 ) : (
-                  <img src={data?.settings?.logo || '/logo.jpg'} className="w-10 h-10 rounded-xl object-cover ring-1 ring-amber-400/40 shrink-0 shadow-2xs" alt="" />
+                  <img src={data?.settings?.logo || '/logo.jpg'} className="w-10 h-10 rounded-xl object-cover ring-1 ring-indigo-400/40 shrink-0 shadow-2xs" alt="" />
                 )
               },
               {
@@ -1495,7 +1499,7 @@ export const ItemManagement = () => {
               {viewingItem.image ? (
                 <img src={viewingItem.image} alt={viewingItem.name} className="w-24 h-24 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shadow-sm shrink-0" />
               ) : (
-                <img src={data?.settings?.logo || '/logo.jpg'} alt="Boxy Logo" className="w-24 h-24 rounded-2xl object-cover ring-2 ring-amber-400/50 shadow-md shrink-0" />
+                <img src={data?.settings?.logo || '/logo.jpg'} alt="Company logo" className="w-24 h-24 rounded-2xl object-cover ring-2 ring-indigo-400/50 shadow-md shrink-0" />
               )}
 
               <div className="flex-1 text-center sm:text-left min-w-0">
@@ -1631,7 +1635,7 @@ export const ItemManagement = () => {
                     handleOpenModal(target);
                   }}
                   icon={Edit2}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-xs"
+                  className="bg-brand text-xs"
                 >
                   Edit Item
                 </Button>

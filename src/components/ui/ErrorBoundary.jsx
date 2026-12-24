@@ -41,7 +41,7 @@ export class ErrorBoundary extends Component {
         <button
           type="button"
           onClick={() => this.setState({ error: null })}
-          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium"
+          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-brand text-white text-sm font-medium"
         >
           <RotateCcw className="w-4 h-4" />
           Try again

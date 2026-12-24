@@ -279,7 +279,7 @@ export const POS = () => {
                         </>
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-slate-900/5 dark:bg-slate-800">
-                          <img src={data?.settings?.logo || '/logo.jpg'} alt="Boxy Logo" className="w-12 h-12 rounded-xl object-cover opacity-85 group-hover:scale-110 transition-transform duration-200 shadow-2xs" />
+                          <img src={data?.settings?.logo || '/logo.jpg'} alt="Company logo" className="w-12 h-12 rounded-xl object-cover opacity-85 group-hover:scale-110 transition-transform duration-200 shadow-2xs" />
                         </div>
                       )}
                       {/* Live Prep or Finished Stock Badge */}
@@ -678,9 +678,9 @@ export const POS = () => {
             {/* 80mm Thermal Receipt Preview Card */}
             <div id="printable-receipt" className="p-5 bg-white text-slate-900 border border-slate-200 rounded-2xl font-mono text-xs shadow-inner space-y-3">
               <div className="text-center space-y-0.5 border-b border-dashed border-slate-300 pb-3 flex flex-col items-center">
-                <img src={data?.settings?.logo || '/logo.jpg'} alt="Logo" className="w-12 h-12 rounded-xl object-cover mb-2 ring-1 ring-amber-400/40 shadow-xs" />
-                <h3 className="font-bold text-sm tracking-wider uppercase">{data?.settings?.companyName || 'BOXY CLOUD KITCHEN'}</h3>
-                <p className="text-[11px] text-slate-500">{data?.settings?.tagline || 'Est. 2022'}</p>
+                <img src={data?.settings?.logo || '/logo.jpg'} alt="Logo" className="w-12 h-12 rounded-xl object-cover mb-2 ring-1 ring-slate-200 shadow-xs" />
+                <h3 className="font-bold text-sm tracking-wider uppercase">{data?.settings?.companyName || 'ASHVO POS'}</h3>
+                <p className="text-[11px] text-slate-500">{data?.settings?.tagline}</p>
                 <p className="text-[11px] text-slate-500">Invoice: #{lastOrder.invoiceNumber}</p>
                 <p className="text-[11px] text-slate-500">Date: {new Date(lastOrder.date).toLocaleString('en-GB')}</p>
                 <p className="text-[11px] text-slate-500">Client: {lastOrder.customerName}</p>
@@ -847,7 +847,7 @@ export const POS = () => {
         <div className="lg:hidden hide-on-keyboard fixed bottom-above-nav left-3 right-3 z-40 animate-slideUp">
           <button
             onClick={() => setMobileViewTab('cart')}
-            className="w-full h-12 px-4 bg-indigo-600 active:bg-indigo-700 text-white rounded-xl shadow-lg flex items-center justify-between font-medium text-sm active:scale-[0.98] transition-transform"
+            className="w-full h-12 px-4 bg-brand text-white rounded-xl shadow-lg flex items-center justify-between font-medium text-sm active:scale-[0.98] transition-transform"
           >
             <div className="flex items-center gap-2">
               <span className="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center text-xs font-bold">

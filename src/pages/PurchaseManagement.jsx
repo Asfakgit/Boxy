@@ -114,7 +114,7 @@ export const PurchaseManagement = () => {
       accessor: 'materialNumber',
       render: (r) => (
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-xs flex-shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xs flex-shrink-0">
             <Truck className="w-4 h-4" />
           </div>
           <div>

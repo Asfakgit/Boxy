@@ -395,7 +395,7 @@ export const CustomerLedgerReport = ({ initialCustomerId = null }) => {
               size="sm"
               onClick={handleExportPDF}
               icon={Download}
-              className="flex-1 sm:flex-initial text-xs bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/20 py-2 sm:py-1.5"
+              className="flex-1 sm:flex-initial text-xs bg-brand shadow-md shadow-indigo-600/20 py-2 sm:py-1.5"
             >
               Export to PDF
             </Button>

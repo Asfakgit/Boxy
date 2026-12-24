@@ -2,6 +2,70 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Ashvo POS brand colours, taken from the logo: cyan -> blue -> purple on black.
+ * "indigo" is the accent class used across the app, so its shades are the brand
+ * blue. Green, red and amber keep their meaning (paid, owed, warning).
+ */
+@theme {
+  --color-brand-cyan: #00d9ff;
+  --color-brand-blue: #0a62f5;
+  --color-brand-purple: #8a1cf5;
+
+  --color-indigo-50: #eef6ff;
+  --color-indigo-100: #d9ebff;
+  --color-indigo-200: #b5d9ff;
+  --color-indigo-300: #7cc4ff;
+  --color-indigo-400: #38a5ff;
+  --color-indigo-500: #0b84ff;
+  --color-indigo-600: #0a62f5;
+  --color-indigo-700: #0b4bd1;
+  --color-indigo-800: #123fa6;
+  --color-indigo-900: #153a83;
+  --color-indigo-950: #0c2250;
+
+  --color-purple-50: #f8f0ff;
+  --color-purple-100: #efdcff;
+  --color-purple-200: #dfbcff;
+  --color-purple-300: #cf9bff;
+  --color-purple-400: #bb70ff;
+  --color-purple-500: #a030ff;
+  --color-purple-600: #8a1cf5;
+  --color-purple-700: #7214d1;
+  --color-purple-800: #5c14a6;
+  --color-purple-900: #451080;
+  --color-purple-950: #2a0850;
+}
+
+/* Main buttons: white text stays readable across the whole gradient. */
+@utility bg-brand {
+  background-color: var(--color-brand-blue);
+  background-image: linear-gradient(100deg, var(--color-brand-blue), var(--color-brand-purple));
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+}
+
+/* Thin accents such as the marker on the current menu item. */
+@utility bg-brand-line {
+  background-image: linear-gradient(to bottom, var(--color-brand-cyan), var(--color-brand-blue), var(--color-brand-purple));
+}
+
+@utility text-brand {
+  color: transparent;
+  background-image: linear-gradient(90deg, var(--brand-text-from), var(--brand-text-to));
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+/* Blue-to-purple edge glow, like the logo tile. */
+@utility glow-brand {
+  box-shadow:
+    -18px 0 50px -26px rgba(0, 150, 255, 0.55),
+    18px 0 50px -26px rgba(138, 28, 245, 0.55);
+}
+
 @layer base {
   :root {
     --bg-primary: #f8fafc;
@@ -11,8 +75,10 @@
     --text-secondary: #475569;
     --text-tertiary: #94a3b8;
     --border-color: #e2e8f0;
-    --accent-color: #4f46e5;
-    --accent-hover: #4338ca;
+    --accent-color: #0a62f5;
+    --accent-hover: #0b4bd1;
+    --brand-text-from: #0a62f5;
+    --brand-text-to: #8a1cf5;
 
     /*
      * Safe areas (status bar, notch, gesture bar).
@@ -40,8 +106,10 @@
     --text-secondary: #a3a3a3;
     --text-tertiary: #737373;
     --border-color: #262626;
-    --accent-color: #6366f1;
-    --accent-hover: #4f46e5;
+    --accent-color: #0b84ff;
+    --accent-hover: #0a62f5;
+    --brand-text-from: #00d9ff;
+    --brand-text-to: #a566ff;
 
     /* Slate palette pure black & neutral dark overrides (removes dark blue tint) */
     --color-slate-950: #000000;
@@ -80,9 +148,11 @@
     --color-blue-900: #0a0a0a;
     --color-blue-800: #171717;
 
-    /* Indigo palette deep background overrides (removes navy tint) */
-    --color-indigo-950: #121216;
-    --color-indigo-900: #181822;
+    /* Deep brand tints for selected items and icon tiles on black */
+    --color-indigo-950: #07162f;
+    --color-indigo-900: #0c2450;
+    --color-purple-950: #1b0a33;
+    --color-purple-900: #2d1055;
   }
 
   html,
@@ -302,9 +372,9 @@ input[type="number"] {
 }
 
 @keyframes ringPulse {
-  0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.45); }
-  70% { box-shadow: 0 0 0 16px rgba(99, 102, 241, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(11, 132, 255, 0.45); }
+  70% { box-shadow: 0 0 0 16px rgba(11, 132, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(11, 132, 255, 0); }
 }
 
 @keyframes floatY {

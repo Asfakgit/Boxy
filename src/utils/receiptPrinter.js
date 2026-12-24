@@ -2,7 +2,7 @@ import { formatMoney } from './format';
 import { printHtml } from './nativeBridge';
 import { getBillItems } from './billImageUtils';
 /**
- * Boxy Cloud Kitchen — Receipt Printing & WhatsApp Invoice Formatter
+ * Ashvo POS — Receipt Printing & WhatsApp Invoice Formatter
  * 
  * Provides crisp thermal receipt printing (80mm / A4) with zero DOM pollution,
  * clean Save-As-PDF capability, and formatted digital invoices for WhatsApp.
@@ -10,11 +10,11 @@ import { getBillItems } from './billImageUtils';
 
 export const printOrderReceipt = (order, settings = {}) => {
   if (!order) return;
-  const companyName = settings.companyName || 'BOXY CLOUD KITCHEN';
-  const tagline = settings.tagline || 'Cloud Kitchen POS & ERP';
+  const companyName = settings.companyName || 'ASHVO POS';
+  const tagline = settings.tagline || '';
   const logo = settings.logo || '/logo.jpg';
   const currency = settings.currencySymbol || '₹';
-  const footer = settings.invoiceFooter || 'Thank you for choosing Boxy Cloud Kitchen!';
+  const footer = settings.invoiceFooter || 'Thank you for your order!';
   const fmt = (val) => formatMoney(val, currency);
 
   const items = getBillItems(order);
@@ -132,7 +132,7 @@ export const printOrderReceipt = (order, settings = {}) => {
 
 export const formatWhatsAppReceipt = (order, settings = {}) => {
   if (!order) return '#';
-  const companyName = settings.companyName || 'BOXY CLOUD KITCHEN';
+  const companyName = settings.companyName || 'ASHVO POS';
   const currency = settings.currencySymbol || '₹';
   const fmt = (val) => `${currency} ${Number(val || 0).toFixed(2)}`;
 
@@ -163,7 +163,7 @@ export const formatWhatsAppReceipt = (order, settings = {}) => {
     (Number(order.taxAmount || 0) > 0 ? `*GST / Tax (${order.taxRate || 0}%):* +${fmt(order.taxAmount)}%0a` : '') +
     `*TOTAL PAID (${order.paymentMethod || 'Cash'}):* *${fmt(order.totalAmount)}*%0a` +
     `--------------------------------%0a` +
-    `${settings.invoiceFooter || 'Thank you for choosing Boxy Cloud Kitchen! Freshness & quality guaranteed.'}`;
+    `${settings.invoiceFooter || 'Thank you for your order!'}`;
 
   return `https://wa.me/?text=${text}`;
 };

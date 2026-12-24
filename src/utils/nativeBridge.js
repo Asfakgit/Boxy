@@ -1,5 +1,5 @@
 /**
- * Boxy — Native (Capacitor) bridge
+ * Ashvo POS — Native (Capacitor) bridge
  *
  * Single place where the web app talks to the Android shell. Every helper
  * degrades to the normal browser behaviour when running on the web, so callers
@@ -252,7 +252,7 @@ export const saveFile = async (data, fileName, mimeType = 'application/octet-str
  * - Android: native PrintManager (Wi-Fi/Bluetooth printers or "Save as PDF").
  * - Web: popup window + window.print().
  */
-export const printHtml = async (html, { jobName = 'Boxy Document', width = 800, height = 750 } = {}) => {
+export const printHtml = async (html, { jobName = 'Ashvo POS Document', width = 800, height = 750 } = {}) => {
   if (isNative()) {
     // Root-relative assets ("/logo.jpg") are resolved against the bundled web assets.
     const nativeHtml = html.replace(/(src|href)="\/(?!\/)/g, '$1="');

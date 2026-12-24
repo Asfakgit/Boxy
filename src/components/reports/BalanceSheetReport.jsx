@@ -283,7 +283,7 @@ export const BalanceSheetReport = () => {
           />
           <div className="min-w-0">
             <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white truncate">
-              {data?.settings?.companyName || 'Boxy Cloud Kitchen'}
+              {data?.settings?.companyName || 'Ashvo POS'}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Balance sheet · what the kitchen has, what it owes, and what's left for the owners
@@ -297,7 +297,7 @@ export const BalanceSheetReport = () => {
             size="sm"
             onClick={handleExportPDF}
             icon={Download}
-            className="text-xs bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/20"
+            className="text-xs bg-brand shadow-md shadow-indigo-600/20"
           >
             Export to PDF
           </Button>

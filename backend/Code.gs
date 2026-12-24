@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Boxy Cloud Kitchen POS & ERP — Streamlined Google Apps Script Backend (Code.gs)
+ * Ashvo POS — Streamlined Google Apps Script Backend (Code.gs)
  * ============================================================================
  * 
  * Clean, lightweight 8-Table Architecture:
@@ -12,9 +12,18 @@
  *  6. Expenses       — Daily operational overheads (Gas, Utilities, Wages)
  *  7. Customers      — B2B client accounts and credit balances
  *  8. Suppliers      — Vendor contacts and payables
+ *
+ * Logins: every user has their own username, password and Google Sheet. Users
+ * are kept in this script's Script Properties (passwords are salted + hashed).
+ *
+ * First-time setup (see README "Users and separate Google Sheets"):
+ *  1. Deploy as a web app: execute as "Me", access "Anyone"
+ *  2. Run setupAdmin() from the editor, approve the permissions and copy the code
+ *  3. On the app's admin page (/admin), open "Administrator setup" and enter the code
  */
 
-// Google Sheet ID for Boxy Cloud Kitchen ERP Database (2026)
+// Original Google Sheet, holding Boxy Cloud Kitchen's data. In the app, add Boxy
+// as a user linked to this sheet. Every other user gets a sheet of their own.
 const SPREADSHEET_ID = '19VZ70qy1rUHsBTfn1FSUyjqarB56VujZJR7UcJqZXb8';
 
 const SHEET_NAMES = {
@@ -81,22 +90,383 @@ const TAB_COLORS = {
   [SHEET_NAMES.ATTENDANCE]: '#8b5cf6'   // Violet
 };
 
+// Spreadsheet used by the current request. Set after the login is checked.
+let activeSpreadsheet = null;
+
 /**
- * Access Google Spreadsheet by ID or Active instance
+ * Spreadsheet of the current request. Functions run by hand from the Apps
+ * Script editor use the main sheet.
  */
 function getSpreadsheet() {
-  if (typeof SPREADSHEET_ID !== 'undefined' && SPREADSHEET_ID && SPREADSHEET_ID.trim() !== '') {
-    try {
-      return SpreadsheetApp.openById(SPREADSHEET_ID.trim());
-    } catch (err) {
-      Logger.log('Could not open by SPREADSHEET_ID: ' + err.toString());
-    }
-  }
-  
-  const active = SpreadsheetApp.getActiveSpreadsheet();
-  if (active) return active;
+  if (!activeSpreadsheet) activeSpreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
+  return activeSpreadsheet;
+}
 
-  throw new Error('Spreadsheet not found. Please bind this script via Extensions > Apps Script.');
+/* ============================================================================
+ * Users, logins and sessions
+ * ========================================================================== */
+
+const ADMIN_ID = 'usr_admin';
+const ROLE_ADMIN = 'Administrator';
+const ROLE_USER = 'User';
+const USER_PREFIX = 'user:';
+const SESSION_DAYS = 30;
+const MIN_PASSWORD_LENGTH = 6;
+const HASH_ROUNDS = 500;
+const MAX_LOGIN_FAILURES = 10;
+const LOGIN_BLOCK_SECONDS = 600;
+const SETUP_CODE_MINUTES = 30;
+const MAX_PENDING_USERS = 50;
+const MAX_SIGNUPS_PER_HOUR = 20;
+
+/**
+ * Error with a code the app understands:
+ *  AUTH        sign in again      SHEET  no access to that sheet
+ *  UNAVAILABLE try again later    (the app keeps unsynced changes for these three)
+ *  SETUP       no administrator exists yet
+ */
+function codedError(code, message) {
+  const err = new Error(message);
+  err.code = code;
+  return err;
+}
+
+/**
+ * Run from the editor to create the administrator, or to reset a forgotten
+ * admin login. It prints a one-time code to enter on the app's
+ * admin page (/admin) under "Administrator setup", where the username and password are chosen.
+ */
+function setupAdmin() {
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('SESSION_SECRET')) {
+    props.setProperty('SESSION_SECRET', Utilities.getUuid() + Utilities.getUuid());
+  }
+  const code = Utilities.getUuid().slice(0, 8).toUpperCase();
+  const salt = Utilities.getUuid();
+  props.setProperty('SETUP_CODE', JSON.stringify({
+    salt: salt, hash: hashPassword(code, salt), attempts: 0, expires: Date.now() + SETUP_CODE_MINUTES * 60000
+  }));
+  Logger.log('Setup code: ' + code.slice(0, 4) + '-' + code.slice(4));
+  Logger.log('On the app\'s admin page (/admin), open "Administrator setup" and enter it within ' + SETUP_CODE_MINUTES + ' minutes.');
+}
+
+/** Uses the one-time code to create (or reset) the administrator, and signs in. */
+function createAdministrator(payload) {
+  const props = PropertiesService.getScriptProperties();
+  const setup = JSON.parse(props.getProperty('SETUP_CODE') || 'null');
+  if (!setup || Date.now() > setup.expires || setup.attempts >= MAX_LOGIN_FAILURES) {
+    throw new Error('There is no active setup code. Run setupAdmin in Apps Script to get a new one.');
+  }
+  const code = String(payload.code || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+  if (hashPassword(code, setup.salt) !== setup.hash) {
+    setup.attempts += 1;
+    props.setProperty('SETUP_CODE', JSON.stringify(setup));
+    throw new Error('That setup code is not correct.');
+  }
+
+  assertUsernameFree(payload.username, ADMIN_ID);
+  const admin = readUser(ADMIN_ID) || {
+    id: ADMIN_ID, name: 'Ashvo POS', role: ROLE_ADMIN, active: true, version: 0,
+    createdAt: new Date().toISOString()
+  };
+  admin.username = String(payload.username).trim();
+  setPassword(admin, payload.password);
+  if (!admin.sheetId) admin.sheetId = prepareUserSheet(null, 'Ashvo POS Admin');
+  writeUser(admin);
+  props.deleteProperty('SETUP_CODE');
+  return { token: createToken(admin), user: describeUser(admin) };
+}
+
+function readUser(id) {
+  const raw = PropertiesService.getScriptProperties().getProperty(USER_PREFIX + id);
+  return raw ? JSON.parse(raw) : null;
+}
+
+function writeUser(user) {
+  PropertiesService.getScriptProperties().setProperty(USER_PREFIX + user.id, JSON.stringify(user));
+}
+
+function readAllUsers() {
+  const all = PropertiesService.getScriptProperties().getProperties();
+  return Object.keys(all)
+    .filter(key => key.indexOf(USER_PREFIX) === 0)
+    .map(key => JSON.parse(all[key]))
+    .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+}
+
+const usernameKey = (username) => String(username || '').trim().toLowerCase();
+
+function assertUsernameFree(username, ownId) {
+  if (!usernameKey(username)) throw new Error('Enter a username.');
+  if (readAllUsers().some(u => u.id !== ownId && usernameKey(u.username) === usernameKey(username))) {
+    throw new Error('That username is already taken.');
+  }
+}
+
+function hashPassword(password, salt) {
+  let digest = String(password);
+  for (let i = 0; i < HASH_ROUNDS; i++) {
+    digest = Utilities.base64Encode(Utilities.computeHmacSha256Signature(digest, salt));
+  }
+  return digest;
+}
+
+/** Sets the password and signs the user out everywhere (version is in each token). */
+function setPassword(user, password) {
+  if (String(password || '').length < MIN_PASSWORD_LENGTH) {
+    throw new Error('Password must be at least ' + MIN_PASSWORD_LENGTH + ' characters.');
+  }
+  user.salt = Utilities.getUuid();
+  user.hash = hashPassword(password, user.salt);
+  user.version = Number(user.version || 0) + 1;
+}
+
+function signToken(body) {
+  const secret = PropertiesService.getScriptProperties().getProperty('SESSION_SECRET');
+  if (!secret) throw codedError('AUTH', 'Admin login is not set up yet. Run setupAdmin in Apps Script.');
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(body, secret));
+}
+
+function createToken(user) {
+  const body = Utilities.base64EncodeWebSafe(JSON.stringify({
+    id: user.id, version: user.version, expires: Date.now() + SESSION_DAYS * 86400000
+  }));
+  return body + '.' + signToken(body);
+}
+
+function requireUser(token) {
+  const expired = 'Your session has ended. Please sign in again.';
+  const parts = String(token || '').split('.');
+  if (parts.length !== 2 || signToken(parts[0]) !== parts[1]) throw codedError('AUTH', expired);
+
+  const claims = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[0])).getDataAsString());
+  const user = readUser(claims.id);
+  if (!user || !user.active || user.version !== claims.version || Date.now() > claims.expires) {
+    throw codedError('AUTH', expired);
+  }
+  return user;
+}
+
+function requireAdmin(user) {
+  if (user.role !== ROLE_ADMIN) throw new Error('Only the administrator can do this.');
+}
+
+const sheetUrlFor = (sheetId) => 'https://docs.google.com/spreadsheets/d/' + sheetId + '/edit';
+
+function describeUser(user) {
+  return {
+    id: user.id,
+    username: user.username,
+    name: user.name,
+    role: user.role,
+    active: user.active,
+    pending: Boolean(user.pending),
+    createdAt: user.createdAt,
+    sheet: user.sheetId
+      ? { id: user.sheetId, url: sheetUrlFor(user.sheetId), isMain: user.sheetId === SPREADSHEET_ID }
+      : null
+  };
+}
+
+function loginUser(username, password) {
+  const cache = CacheService.getScriptCache();
+  const key = 'login-fail:' + Utilities.base64EncodeWebSafe(usernameKey(username)).slice(0, 200);
+  const failures = Number(cache.get(key) || 0);
+  if (failures >= MAX_LOGIN_FAILURES) throw new Error('Too many wrong attempts. Try again in 10 minutes.');
+
+  const users = readAllUsers();
+  if (!users.some(u => u.id === ADMIN_ID)) {
+    throw codedError('SETUP', 'Create the administrator login first.');
+  }
+  const user = users.find(u => usernameKey(u.username) === usernameKey(username));
+  if (!user || hashPassword(password, user.salt) !== user.hash) {
+    cache.put(key, String(failures + 1), LOGIN_BLOCK_SECONDS);
+    throw new Error('Incorrect username or password');
+  }
+  if (user.pending) throw new Error('Your request is waiting for the administrator to approve it.');
+  if (!user.active) throw new Error('This login is turned off. Contact your administrator.');
+  cache.remove(key);
+  return { token: createToken(user), user: describeUser(user) };
+}
+
+/** A user changes their own username/password. */
+function changeOwnCredentials(user, payload) {
+  if (hashPassword(payload.currentPassword, user.salt) !== user.hash) {
+    throw new Error('Current password is incorrect');
+  }
+  assertUsernameFree(payload.username, user.id);
+  user.username = String(payload.username).trim();
+  if (payload.newPassword) setPassword(user, payload.newPassword);
+  writeUser(user);
+  return { token: createToken(user), user: describeUser(user) };
+}
+
+/** Adds missing tabs only. Tabs that already have content are left untouched. */
+function addMissingTabs(ss) {
+  Object.entries(SCHEMAS).forEach(([sheetName, headers]) => {
+    const sheet = ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(headers);
+      styleHeaderRow(sheet, headers.length, TAB_COLORS[sheetName]);
+    }
+  });
+}
+
+/** Create a new Google Sheet for a user, or link an existing one. Returns its ID. */
+function prepareUserSheet(choice, name) {
+  if (choice && choice.mode === 'link') {
+    const text = String(choice.url || '').trim();
+    const match = text.match(/\/d\/([\w-]{20,})/) || text.match(/^([\w-]{20,})$/);
+    if (!match) throw new Error('Paste a full Google Sheet link.');
+    let linked;
+    try {
+      linked = SpreadsheetApp.openById(match[1]);
+    } catch (err) {
+      throw new Error('Could not open that Google Sheet. Share it (as Editor) with the Google account that owns the Apps Script.');
+    }
+    addMissingTabs(linked);
+    return linked.getId();
+  }
+
+  const created = SpreadsheetApp.create(name + ' - POS Database');
+  created.setSpreadsheetTimeZone(Session.getScriptTimeZone());
+  const blankTab = created.getSheets()[0];
+  addMissingTabs(created);
+  created.deleteSheet(blankTab);
+  return created.getId();
+}
+
+function createUser(payload) {
+  const name = String(payload.name || '').trim();
+  if (!name) throw new Error('Enter a name.');
+  assertUsernameFree(payload.username, null);
+  const user = {
+    id: 'usr_' + Utilities.getUuid().slice(0, 13),
+    username: String(payload.username).trim(),
+    name: name, role: ROLE_USER, active: true, version: 0,
+    createdAt: new Date().toISOString()
+  };
+  setPassword(user, payload.password); // validates before a sheet is created
+  user.sheetId = prepareUserSheet(payload.sheet, name);
+  writeUser(user);
+  return describeUser(user);
+}
+
+/**
+ * Sign-up from the login screen (no login needed). It only stores a request:
+ * no sheet is created and nobody can sign in until the administrator approves.
+ */
+function requestAccess(payload) {
+  const cache = CacheService.getScriptCache();
+  const recent = Number(cache.get('signups') || 0);
+  const name = String(payload.name || '').trim();
+  const username = String(payload.username || '').trim();
+  const password = String(payload.password || '');
+  if (!name) throw new Error('Enter a name.');
+  if (name.length > 60 || username.length > 40 || password.length > 100) throw new Error('That name, username or password is too long.');
+  assertUsernameFree(username, null);
+  if (recent >= MAX_SIGNUPS_PER_HOUR || readAllUsers().filter(u => u.pending).length >= MAX_PENDING_USERS) {
+    throw new Error('Too many new requests right now. Try again later or contact the administrator.');
+  }
+
+  const user = {
+    id: 'usr_' + Utilities.getUuid().slice(0, 13),
+    username: username, name: name, role: ROLE_USER, active: false, pending: true, version: 0,
+    createdAt: new Date().toISOString()
+  };
+  setPassword(user, password);
+  writeUser(user);
+  cache.put('signups', String(recent + 1), 3600);
+  return { requested: true };
+}
+
+/** Administrator accepts a sign-up: the user gets a sheet and can sign in. */
+function approveUser(payload) {
+  const user = readUser(payload.id);
+  if (!user || !user.pending) throw new Error('This request was already handled.');
+  user.sheetId = prepareUserSheet(payload.sheet, user.name);
+  user.active = true;
+  delete user.pending;
+  writeUser(user);
+  return describeUser(user);
+}
+
+function updateUser(payload) {
+  const user = readUser(payload.id);
+  if (!user) throw new Error('User not found.');
+  if (user.pending) throw new Error('Give this user access first.');
+  const isAdmin = user.id === ADMIN_ID;
+  const name = String(payload.name || '').trim();
+  if (!name) throw new Error('Enter a name.');
+  assertUsernameFree(payload.username, user.id);
+  if (isAdmin && (payload.active === false || payload.sheet || payload.password)) {
+    throw new Error('Use "Change login" for the administrator password. The administrator cannot be turned off or moved to another sheet.');
+  }
+
+  user.name = name;
+  user.username = String(payload.username).trim();
+  if (payload.active !== undefined) user.active = Boolean(payload.active);
+  if (payload.password) setPassword(user, payload.password);
+  if (payload.sheet) user.sheetId = prepareUserSheet(payload.sheet, name);
+  writeUser(user);
+  return describeUser(user);
+}
+
+/** Removes the login only. The user's Google Sheet is never deleted. */
+function deleteUser(id) {
+  if (id === ADMIN_ID) throw new Error('The administrator cannot be deleted.');
+  PropertiesService.getScriptProperties().deleteProperty(USER_PREFIX + id);
+  return { deletedId: id };
+}
+
+function withLock(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    return fn();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Handles login/user actions. Returns undefined for actions that work on a sheet. */
+function handleAccountAction(action, payload, user) {
+  switch (action) {
+    case 'changeCredentials':
+      return withLock(() => changeOwnCredentials(readUser(user.id), payload));
+    case 'listUsers':
+      requireAdmin(user);
+      return readAllUsers().map(describeUser);
+    case 'createUser':
+      requireAdmin(user);
+      return withLock(() => createUser(payload));
+    case 'updateUser':
+      requireAdmin(user);
+      return withLock(() => updateUser(payload));
+    case 'approveUser':
+      requireAdmin(user);
+      return withLock(() => approveUser(payload));
+    case 'deleteUser':
+      requireAdmin(user);
+      return withLock(() => deleteUser(payload.id));
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * Open the sheet named by the request, if this user may use it: their own, or
+ * any user's sheet for the administrator.
+ */
+function openSheetFor(user, sheetId) {
+  const allowed = sheetId && (sheetId === user.sheetId ||
+    (user.role === ROLE_ADMIN && readAllUsers().some(u => u.sheetId === sheetId)));
+  if (!allowed) throw codedError('SHEET', 'Your Google Sheet has changed. Please sign in again.');
+  try {
+    activeSpreadsheet = SpreadsheetApp.openById(sheetId);
+  } catch (err) {
+    throw codedError('UNAVAILABLE', 'Could not open the Google Sheet: ' + err.message);
+  }
 }
 
 /**
@@ -207,82 +577,15 @@ function styleHeaderRow(sheet, numCols, tabColor) {
 }
 
 /**
- * Handle GET Requests
+ * Handle GET Requests: only a connection check. Everything else needs a login
+ * and goes through doPost.
  */
-function doGet(e) {
-  try {
-    const params = e && e.parameter ? e.parameter : {};
-    const action = params.action || 'ping';
-
-    if (action === 'ping') {
-      const ss = getSpreadsheet();
-      const allSheets = ss.getSheets().map(s => ({
-        name: s.getName(),
-        rows: Math.max(0, s.getLastRow() - 1)
-      }));
-
-      return createJSONResponse({
-        status: 'success',
-        message: 'Boxy Cloud Kitchen backend is connected.',
-        spreadsheetName: ss.getName(),
-        spreadsheetId: ss.getId(),
-        detectedSheets: allSheets,
-        serverTime: new Date().toISOString()
-      });
-    }
-
-    let data = null;
-
-    switch (action) {
-      case 'getAllData':
-        data = getAllDatabaseData();
-        break;
-      case 'getTransactions':
-        data = getSheetData(SHEET_NAMES.TRANSACTIONS);
-        break;
-      case 'getSales':
-        data = getSheetData(SHEET_NAMES.SALES);
-        break;
-      case 'getProducts':
-        data = getSheetData(SHEET_NAMES.PRODUCTS);
-        break;
-      case 'getRawMaterials':
-        data = getSheetData(SHEET_NAMES.RAW_MATERIALS);
-        break;
-      case 'getPurchases':
-        data = getSheetData(SHEET_NAMES.PURCHASES);
-        break;
-      case 'getExpenses':
-        data = getSheetData(SHEET_NAMES.EXPENSES);
-        break;
-      case 'getCustomers':
-        data = getSheetData(SHEET_NAMES.CUSTOMERS);
-        break;
-      case 'getSuppliers':
-        data = getSheetData(SHEET_NAMES.SUPPLIERS);
-        break;
-      case 'getDashboardMetrics':
-        data = calculateDashboardMetrics();
-        break;
-      case 'setupSheets':
-      case 'rebuildAllTabs':
-        data = setupSheets();
-        break;
-      case 'cleanup':
-        data = cleanupSheetDatabase();
-        break;
-      case 'clearAllData':
-      case 'purgeAllData':
-        data = clearAllSheetData();
-        break;
-      default:
-        return createJSONResponse({ status: 'error', message: 'Unknown action: ' + action });
-    }
-
-    return createJSONResponse({ status: 'success', data: data });
-  } catch (error) {
-    return createJSONResponse({ status: 'error', message: error.toString() });
-  }
+function doGet() {
+  return createJSONResponse({
+    status: 'success',
+    message: 'Ashvo POS backend is connected.',
+    serverTime: new Date().toISOString()
+  });
 }
 
 /**
@@ -305,9 +608,34 @@ function doPost(e) {
     const data = payload.data || {};
     let result = null;
 
+    if (action === 'login') {
+      return createJSONResponse({ status: 'success', data: loginUser(payload.username, payload.password) });
+    }
+    if (action === 'createAdministrator') {
+      return createJSONResponse({ status: 'success', data: withLock(() => createAdministrator(payload)) });
+    }
+
+    if (action === 'requestAccess') {
+      return createJSONResponse({ status: 'success', data: withLock(() => requestAccess(payload)) });
+    }
+
+    const user = requireUser(payload.token);
+    const accountResult = handleAccountAction(action, payload, user);
+    if (accountResult !== undefined) {
+      return createJSONResponse({ status: 'success', data: accountResult });
+    }
+
+    openSheetFor(user, payload.sheetId);
+
     switch (action) {
-      case 'ping':
-        result = { pong: true, time: new Date().toISOString() };
+      case 'getAllData':
+        result = getAllDatabaseData();
+        break;
+      case 'getTransactions':
+        result = getSheetData(SHEET_NAMES.TRANSACTIONS);
+        break;
+      case 'getDashboardMetrics':
+        result = calculateDashboardMetrics();
         break;
       case 'setupSheets':
       case 'rebuildAllTabs':
@@ -350,7 +678,7 @@ function doPost(e) {
 
     return createJSONResponse({ status: 'success', data: result });
   } catch (error) {
-    return createJSONResponse({ status: 'error', message: error.toString() });
+    return createJSONResponse({ status: 'error', code: error.code || '', message: error.message || String(error) });
   }
 }
 

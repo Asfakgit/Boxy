@@ -88,7 +88,7 @@ export const ReportingAnalytics = () => {
   };
 
   const currency = data?.settings?.currencySymbol || '₹';
-  const appName = data?.settings?.appName || 'Boxy';
+  const appName = data?.settings?.companyName || 'Ashvo POS';
   const logo = data?.settings?.logo || '/logo.jpg';
   const fmt = (val) => formatMoney(val, currency);
 
@@ -661,10 +661,10 @@ export const ReportingAnalytics = () => {
             .brand h1 { margin: 0; font-size: 20px; font-weight: 900; color: #1e293b; }
             .brand p { margin: 0; font-size: 11px; color: #64748b; }
             .meta { text-align: right; }
-            .meta h2 { margin: 0; font-size: 16px; font-weight: 800; color: #4338ca; }
+            .meta h2 { margin: 0; font-size: 16px; font-weight: 800; color: #0b4bd1; }
             .meta p { margin: 4px 0 0 0; font-size: 11px; color: #64748b; }
             .kpi-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
-            .section-title { font-size: 14px; font-weight: 800; color: #1e293b; margin: 24px 0 10px 0; border-left: 4px solid #4f46e5; padding-left: 8px; }
+            .section-title { font-size: 14px; font-weight: 800; color: #1e293b; margin: 24px 0 10px 0; border-left: 4px solid #0a62f5; padding-left: 8px; }
             table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 12px; }
             th { background: #f1f5f9; text-align: left; padding: 8px 12px; font-weight: 800; color: #334155; border-bottom: 2px solid #cbd5e1; }
             td { padding: 8px 12px; border-bottom: 1px solid #e2e8f0; }
@@ -681,7 +681,7 @@ export const ReportingAnalytics = () => {
             <div class="brand">
               <img src="${logo}" alt="" onerror="this.style.display='none'" />
               <div>
-                <h1>${appName} Cloud Kitchen</h1>
+                <h1>${appName}</h1>
                 <p>POS & Financial Management System</p>
               </div>
             </div>
@@ -721,7 +721,7 @@ export const ReportingAnalytics = () => {
   const handlePrintDailyReport = () => {
     const metrics = [
       { label: "Today's Sales", val: fmt(dailyData.totalSales), color: '#059669' },
-      { label: 'Orders Count', val: `${dailyData.ordersCount} orders`, color: '#4f46e5' },
+      { label: 'Orders Count', val: `${dailyData.ordersCount} orders`, color: '#0a62f5' },
       { label: 'Costs & Expenses', val: fmt(dailyData.totalPurchases + dailyData.totalExpenses), color: '#e11d48' },
       { label: 'Net Profit', val: fmt(dailyData.netProfit), color: dailyData.netProfit >= 0 ? '#059669' : '#e11d48' }
     ];
@@ -819,7 +819,7 @@ export const ReportingAnalytics = () => {
 
     const metrics = [
       { label: 'Monthly Sales Revenue', val: fmt(monthlyData.totalSales), color: '#059669' },
-      { label: 'Total Orders', val: `${monthlyData.ordersCount} orders`, color: '#4f46e5' },
+      { label: 'Total Orders', val: `${monthlyData.ordersCount} orders`, color: '#0a62f5' },
       { label: 'Purchases & Restock', val: fmt(monthlyData.totalPurchases), color: '#d97706' },
       { label: 'Net Monthly Profit', val: fmt(monthlyData.netProfit), color: monthlyData.netProfit >= 0 ? '#059669' : '#e11d48' }
     ];
@@ -892,7 +892,7 @@ export const ReportingAnalytics = () => {
     const rangeLabel = `${customStartDate || 'All time'} to ${customEndDate || 'Present'}`;
     const metrics = [
       { label: 'Total Revenue', val: fmt(customData.totalSales), color: '#059669' },
-      { label: 'Orders Count', val: `${customData.ordersCount} orders`, color: '#4f46e5' },
+      { label: 'Orders Count', val: `${customData.ordersCount} orders`, color: '#0a62f5' },
       { label: 'Total Purchases', val: fmt(customData.totalPurchases), color: '#d97706' },
       { label: 'Net Profit', val: fmt(customData.netProfit), color: customData.netProfit >= 0 ? '#059669' : '#e11d48' }
     ];
@@ -1118,7 +1118,7 @@ export const ReportingAnalytics = () => {
                 size="sm"
                 icon={Download}
                 onClick={handleExportDailyPDF}
-                className="text-xs h-7.5 px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white"
+                className="text-xs h-7.5 px-2.5 py-1 bg-brand text-white"
               >
                 Export PDF
               </Button>
@@ -1382,7 +1382,7 @@ export const ReportingAnalytics = () => {
                 size="sm"
                 icon={Download}
                 onClick={handleExportMonthlyPDF}
-                className="text-xs h-7.5 px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white"
+                className="text-xs h-7.5 px-2.5 py-1 bg-brand text-white"
               >
                 Export PDF
               </Button>
@@ -1740,7 +1740,7 @@ export const ReportingAnalytics = () => {
                   size="sm"
                   icon={Download}
                   onClick={handleExportCustomPDF}
-                  className="text-xs bg-indigo-600 hover:bg-indigo-700"
+                  className="text-xs bg-brand"
                 >
                   Export PDF
                 </Button>

@@ -76,7 +76,7 @@ export const AdminUnlockForm = ({ onUnlocked, autoFocus = true }) => {
       <button
         type="submit"
         disabled={checking || !password}
-        className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-sm font-medium transition-colors"
+        className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-brand disabled:opacity-60 text-white text-sm font-medium transition-colors"
       >
         {checking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
         {checking ? 'Checking…' : 'Unlock Admin'}

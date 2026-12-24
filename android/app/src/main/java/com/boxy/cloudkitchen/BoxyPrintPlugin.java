@@ -26,7 +26,7 @@ public class BoxyPrintPlugin extends Plugin {
     @PluginMethod
     public void printHtml(PluginCall call) {
         final String html = call.getString("html");
-        final String jobName = call.getString("jobName", "Boxy Document");
+        final String jobName = call.getString("jobName", "Ashvo POS Document");
         if (html == null || html.isEmpty()) {
             call.reject("html is required");
             return;

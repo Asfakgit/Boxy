@@ -69,7 +69,7 @@ const drawHeaderBanner = (ctx, y, {
   withLogo = false
 }) => {
   const { doc, pageWidth, margin } = ctx;
-  const companyName = (settings.companyName || 'BOXY CLOUD KITCHEN').toUpperCase();
+  const companyName = (settings.companyName || 'ASHVO POS').toUpperCase();
   const tagline = settings.tagline || defaultTagline;
 
   doc.setFillColor(30, 41, 59); // Slate-800
@@ -217,7 +217,7 @@ const boldCell = (content, textColor) => ({
 // Shared card colour palettes
 const PALETTE = {
   slate: { bg: [248, 250, 252], border: [203, 213, 225], text: [71, 85, 105] },
-  indigo: { bg: [238, 242, 255], border: [99, 102, 241], text: [49, 46, 129] },
+  indigo: { bg: [238, 246, 255], border: [10, 98, 245], text: [18, 63, 166] },
   green: { bg: [240, 253, 244], border: [34, 197, 94], text: [22, 101, 52] },
   red: { bg: [254, 242, 242], border: [239, 68, 68], text: [153, 27, 27] },
   amber: { bg: [255, 251, 235], border: [245, 158, 11], text: [180, 83, 9] }
@@ -241,7 +241,7 @@ const drawStatementHeader = (ctx, { accentColor, title, settings, dateRange }) =
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
   doc.setTextColor(255, 255, 255);
-  doc.text(String(settings.companyName || 'BOXY CLOUD KITCHEN').toUpperCase(), margin + 8, 22);
+  doc.text(String(settings.companyName || 'ASHVO POS').toUpperCase(), margin + 8, 22);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
@@ -294,7 +294,7 @@ const drawStatementTable = (ctx, y, sectionTitle, head, body, amountColor) => {
 };
 
 const drawPortalFooter = (ctx, portalName) => {
-  drawFooter(ctx, `Generated on ${new Date().toLocaleString('en-GB')}  •  Boxy ERP ${portalName}`, { offset: 12, fontSize: 7.5 });
+  drawFooter(ctx, `Generated on ${new Date().toLocaleString('en-GB')}  •  Ashvo POS ${portalName}`, { offset: 12, fontSize: 7.5 });
 };
 
 const saveDoc = (doc, fileName) => {
@@ -323,7 +323,7 @@ export const exportBalanceSheetPDF = ({
   // 1. Header Banner (with optional logo)
   let currentY = drawHeaderBanner(ctx, 16, {
     settings,
-    defaultTagline: 'Cloud Kitchen Operations & Financial Intelligence',
+    defaultTagline: 'Operations & Financial Intelligence',
     title: 'BALANCE SHEET',
     lines: [
       `As of: ${formatDate(asOfDate)}`,
@@ -374,7 +374,7 @@ export const exportBalanceSheetPDF = ({
     ['Ready items in stock', fmt(balanceSheetData.assets.productsInventory)],
     ['Ingredients in stock', fmt(balanceSheetData.assets.rawMaterialsInventory)],
     ['Total stock at cost', fmt(balanceSheetData.assets.totalInventory)],
-    totalRow('TOTAL THE KITCHEN HAS', fmt(balanceSheetData.totalAssets), [224, 231, 255], [49, 46, 129])
+    totalRow('TOTAL THE KITCHEN HAS', fmt(balanceSheetData.totalAssets), [217, 235, 255], [18, 63, 166])
   ];
 
   const liabRows = [
@@ -441,9 +441,9 @@ export const exportBalanceSheetPDF = ({
     doc.text(r.val, rx + doc.getTextWidth(`${r.name}: `) + 1, finalY + 8.5);
   });
 
-  drawFooter(ctx, 'Computer-generated from Boxy records. Not an audited statement.', { offset: 18 });
+  drawFooter(ctx, 'Computer-generated from Ashvo POS records. Not an audited statement.', { offset: 18 });
 
-  return saveDoc(doc, `${(settings.companyName || 'Boxy').replace(/\s+/g, '_')}_Balance_Sheet_${asOfDate}.pdf`);
+  return saveDoc(doc, `${(settings.companyName || 'Ashvo POS').replace(/\s+/g, '_')}_Balance_Sheet_${asOfDate}.pdf`);
 };
 
 /**
@@ -464,7 +464,7 @@ export const exportCustomerLedgerPDF = ({
 
   let currentY = drawHeaderBanner(ctx, 16, {
     settings,
-    defaultTagline: 'Cloud Kitchen Operations & POS',
+    defaultTagline: 'Operations & POS',
     title: 'CUSTOMER STATEMENT',
     lines: [`Period: ${formatDate(dateRange.startDate)} to ${formatDate(dateRange.endDate)}`, generatedDate()]
   });
@@ -501,7 +501,7 @@ export const exportCustomerLedgerPDF = ({
       boldCell('CLOSING'),
       boldCell(`Statement Closing Position for ${customer.name}`),
       boldCell('—'),
-      boldCell(fmt(summary.totalInvoiced), [49, 46, 129]),
+      boldCell(fmt(summary.totalInvoiced), [18, 63, 166]),
       boldCell(fmt(summary.totalPaid), [22, 101, 52]),
       boldCell(fmt(summary.closingBalance), [153, 27, 27])
     ]
@@ -518,7 +518,7 @@ export const exportCustomerLedgerPDF = ({
     7: { cellWidth: 24, halign: 'right', fontStyle: 'bold' }
   });
 
-  drawFooter(ctx, 'Computer-generated Customer Statement. For questions or disputes, contact accounts at ' + (settings.companyName || 'Boxy'), { offset: 16, signatory: true });
+  drawFooter(ctx, 'Computer-generated Customer Statement. For questions or disputes, contact accounts at ' + (settings.companyName || 'Ashvo POS'), { offset: 16, signatory: true });
 
   const cleanName = (customer.name || 'Customer').replace(/[^a-zA-Z0-9]/g, '_');
   return saveDoc(ctx.doc, `Customer_Ledger_${cleanName}_${dateRange.startDate}_to_${dateRange.endDate}.pdf`);
@@ -542,7 +542,7 @@ export const exportSupplierLedgerPDF = ({
 
   let currentY = drawHeaderBanner(ctx, 16, {
     settings,
-    defaultTagline: 'Cloud Kitchen Operations & POS',
+    defaultTagline: 'Operations & POS',
     title: 'SUPPLIER STATEMENT',
     lines: [`Period: ${formatDate(dateRange.startDate)} to ${formatDate(dateRange.endDate)}`, generatedDate()]
   });
@@ -595,7 +595,7 @@ export const exportSupplierLedgerPDF = ({
     7: { cellWidth: 24, halign: 'right', fontStyle: 'bold' }
   });
 
-  drawFooter(ctx, 'Computer-generated Vendor Statement. Prepared by Boxy Cloud Kitchen Accounts Payable.', { offset: 16, signatory: true });
+  drawFooter(ctx, 'Computer-generated Vendor Statement. Prepared by Accounts Payable at ' + (settings.companyName || 'Ashvo POS'), { offset: 16, signatory: true });
 
   const cleanName = (supplier.name || 'Supplier').replace(/[^a-zA-Z0-9]/g, '_');
   return saveDoc(ctx.doc, `Supplier_Ledger_${cleanName}_${dateRange.startDate}_to_${dateRange.endDate}.pdf`);
@@ -617,7 +617,7 @@ export const exportOrdersPDF = ({
 
   let currentY = drawHeaderBanner(ctx, 16, {
     settings,
-    defaultTagline: 'Cloud Kitchen Operations & POS',
+    defaultTagline: 'Operations & POS',
     title: 'ORDERS & SALES REPORT',
     lines: [`Payment Filter: ${filterPayment}`, generatedDate()]
   });
@@ -668,9 +668,9 @@ export const exportOrdersPDF = ({
     6: { cellWidth: 20, halign: 'center' }
   });
 
-  drawFooter(ctx, 'Official Boxy Cloud Kitchen Orders Report. All sales recorded and synced.');
+  drawFooter(ctx, 'Official Orders Report. All sales recorded and synced.');
 
-  return saveDoc(ctx.doc, `Boxy_Orders_Report_${todayIso()}.pdf`);
+  return saveDoc(ctx.doc, `Orders_Report_${todayIso()}.pdf`);
 };
 
 /**
@@ -741,9 +741,9 @@ export const exportTransactionsPDF = ({
     7: { cellWidth: 24, halign: 'right', fontStyle: 'bold' }
   });
 
-  drawFooter(ctx, 'Certified Cash Flow Ledger Report • Real-time Boxy Accounting Synchronization');
+  drawFooter(ctx, 'Certified Cash Flow Ledger Report • Real-time Accounting Synchronization');
 
-  return saveDoc(ctx.doc, `Boxy_Transactions_Ledger_${todayIso()}.pdf`);
+  return saveDoc(ctx.doc, `Transactions_Ledger_${todayIso()}.pdf`);
 };
 
 /**
@@ -807,9 +807,9 @@ export const exportDailyReportPDF = ({
     7: { cellWidth: 24, halign: 'right', fontStyle: 'bold' }
   });
 
-  drawFooter(ctx, 'Boxy Cloud Kitchen Daily Business Closing Statement.');
+  drawFooter(ctx, 'Daily Business Closing Statement.');
 
-  return saveDoc(ctx.doc, `Boxy_Daily_Report_${selectedDay}.pdf`);
+  return saveDoc(ctx.doc, `Daily_Report_${selectedDay}.pdf`);
 };
 
 /**
@@ -856,7 +856,7 @@ export const exportMonthlyReportPDF = ({
     boldCell(fmt(monthlyData.totalSales), [22, 101, 52]),
     boldCell(fmt(monthlyData.totalPurchases), [180, 83, 9]),
     boldCell(fmt(monthlyData.totalExpenses), [153, 27, 27]),
-    boldCell(fmt(monthlyData.netProfit), [49, 46, 129])
+    boldCell(fmt(monthlyData.netProfit), [18, 63, 166])
   ]);
 
   drawGridTable(ctx, currentY, [['DATE', 'DAY', 'ACTIVITY', 'SALES REVENUE', 'RESTOCK PURCHASES', 'OVERHEAD', 'NET PROFIT']], tableRows, {
@@ -869,9 +869,9 @@ export const exportMonthlyReportPDF = ({
     6: { cellWidth: 28, halign: 'right', fontStyle: 'bold' }
   });
 
-  drawFooter(ctx, 'Boxy Cloud Kitchen Monthly Statement & Performance Analytics.');
+  drawFooter(ctx, 'Monthly Statement & Performance Analytics.');
 
-  return saveDoc(ctx.doc, `Boxy_Monthly_Report_${selectedMonth}.pdf`);
+  return saveDoc(ctx.doc, `Monthly_Report_${selectedMonth}.pdf`);
 };
 
 /**
@@ -954,9 +954,9 @@ export const exportCustomReportPDF = ({
     6: { cellWidth: 24, halign: 'right', fontStyle: 'bold' }
   });
 
-  drawFooter(ctx, 'Boxy Cloud Kitchen Custom Statement of Financial Performance.');
+  drawFooter(ctx, 'Custom Statement of Financial Performance.');
 
-  return saveDoc(ctx.doc, `Boxy_Custom_Report_${customStartDate || 'start'}_to_${customEndDate || 'end'}.pdf`);
+  return saveDoc(ctx.doc, `Custom_Report_${customStartDate || 'start'}_to_${customEndDate || 'end'}.pdf`);
 };
 
 /**
@@ -1028,9 +1028,9 @@ export const exportKitchenReportPDF = ({
 
   drawGridTable(ctx, currentY, [headers], tableRows);
 
-  drawFooter(ctx, 'Boxy Kitchen Intelligence & Recipe BOM Report.');
+  drawFooter(ctx, 'Kitchen Intelligence & Recipe BOM Report.');
 
-  return saveDoc(ctx.doc, `Boxy_Kitchen_${kitchenSubTab}_${todayIso()}.pdf`);
+  return saveDoc(ctx.doc, `Kitchen_${kitchenSubTab}_${todayIso()}.pdf`);
 };
 
 /**
@@ -1068,7 +1068,7 @@ export const exportPartnerStatementPDF = ({
   currentY += 32;
 
   currentY = drawMetricBlocks(ctx, currentY, [
-    { label: 'DISTRIBUTABLE PROFIT', val: fmt(financials.totalDistributableProfit || 0), color: [79, 70, 229] },
+    { label: 'DISTRIBUTABLE PROFIT', val: fmt(financials.totalDistributableProfit || 0), color: [10, 98, 245] },
     { label: `PARTNER SHARE (${partner.profitShare}%)`, val: fmt(partner.allocatedProfit || 0), color: [16, 185, 129] },
     { label: 'TOTAL WITHDRAWALS', val: fmt(partner.totalWithdrawals || 0), color: [225, 29, 72] },
     { label: 'REMAINING BALANCE', val: fmt(partner.remainingBalance || 0), color: (partner.remainingBalance >= 0 ? [5, 150, 105] : [225, 29, 72]) }
@@ -1123,7 +1123,7 @@ export const exportLabourStatementPDF = ({
   currentY += 30;
 
   currentY = drawMetricBlocks(ctx, currentY, [
-    { label: 'TOTAL EARNED SALARY', val: fmt(labourer.earnedSalary || labourer.salaryAmount || 0), color: [79, 70, 229] },
+    { label: 'TOTAL EARNED SALARY', val: fmt(labourer.earnedSalary || labourer.salaryAmount || 0), color: [10, 98, 245] },
     { label: 'TOTAL SALARY PAID', val: fmt(labourer.totalPaid || 0), color: [16, 185, 129] },
     { label: 'PENDING SALARY DUE', val: fmt(labourer.pendingSalary || 0), color: (labourer.pendingSalary > 0 ? [225, 29, 72] : [5, 150, 105]) }
   ], (contentWidth - 4) / 3);

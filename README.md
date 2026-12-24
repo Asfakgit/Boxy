@@ -1,13 +1,40 @@
-# Boxy POS
+# Ashvo POS
 
-Point-of-sale and kitchen ERP for Boxy Cloud Kitchen. React + Vite web app, packaged for Android with [Capacitor 8](https://capacitorjs.com/). Data is stored on the device first and synced to Google Sheets through a Google Apps Script web app (`backend/Code.gs`).
+Point-of-sale and kitchen ERP for multiple companies, each with its own login and Google Sheet. React + Vite web app, packaged for Android with [Capacitor 8](https://capacitorjs.com/). Data is stored on the device first and synced to Google Sheets through a Google Apps Script web app (`backend/Code.gs`).
 
 ## Setup
 
 ```bash
 npm install
-cp .env.example .env   # then fill in your login and Google Sheet / Apps Script URLs
+cp .env.example .env   # then fill in the Apps Script URL and Admin password
 ```
+
+## Users and separate Google Sheets
+
+Every user has their own login and their own Google Sheet. The Apps Script checks the login on each request and only opens that user's sheet. The administrator can open any user's data. The original sheet (`SPREADSHEET_ID` in `backend/Code.gs`) holds Boxy Cloud Kitchen's data.
+
+First-time setup:
+
+1. Sync every device that runs an older version of the app until nothing is pending.
+2. Paste `backend/Code.gs` into the Apps Script project and save.
+3. **Deploy > New deployment > Web app**, execute as **Me**, access **Anyone**. Put the new URL in `.env` as `VITE_GOOGLE_SCRIPT_URL`, then rebuild the app.
+4. Select `setupAdmin` in the editor, click **Run** and approve the permissions. Copy the setup code from the log.
+5. On the app's admin page (`/admin`), open **Administrator setup**, enter the code and choose the administrator username and password. To reset a forgotten administrator password later, repeat steps 4 and 5.
+6. Once every device has the new app, archive the old deployment. Until then, anyone with the old URL can read and change the main sheet without a login.
+
+The admin page has its own sign-in and shows only users. It can stay open in its own tab next to the POS. New users arrive in two ways:
+
+- They press **Create new user** on the login screen. They cannot sign in until you press **Give access** on the admin page.
+- You press **Create new user** on the admin page.
+
+Choosing a sheet:
+
+- **Boxy:** name the user `Boxy Cloud Kitchen`, choose **Use an existing sheet** and paste the original sheet's link. All existing data stays there.
+- **Other companies:** choose **Create a new sheet**.
+
+New sheets are created in the Google Drive of the account that owns the script.
+
+For later backend changes, use **Manage deployments > Edit > New version** so the URL stays the same.
 
 ## Web
 

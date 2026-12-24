@@ -98,9 +98,9 @@ const navItemClass = (isActive, collapsed = false) => `
   relative flex items-center gap-3 rounded-lg text-sm transition-colors
   ${collapsed ? 'justify-center w-11 h-11 mx-auto' : 'px-3 py-2'}
   ${isActive
-    ? 'bg-indigo-50 text-indigo-700 font-medium dark:bg-neutral-900 dark:text-white'
+    ? 'bg-indigo-50 text-indigo-700 font-medium dark:bg-indigo-950 dark:text-white'
     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-white'}
-  ${isActive && !collapsed ? 'before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-full before:bg-indigo-600 dark:before:bg-indigo-400' : ''}
+  ${isActive && !collapsed ? 'before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-full before:bg-brand-line' : ''}
 `;
 
 const SECTION_TITLE_CLASS = 'px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-500';
@@ -232,7 +232,7 @@ const SyncRow = ({ onSync, isSyncing, isOnline, pendingCount, compact = false })
 const UserRow = ({ user, onLogout, compact = false }) => (
   <div className={`flex items-center ${compact ? 'flex-col gap-2' : 'gap-3 px-2 py-1.5'}`}>
     <div
-      className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-neutral-800 text-indigo-700 dark:text-neutral-200 flex items-center justify-center text-sm font-semibold uppercase shrink-0"
+      className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-sm font-semibold uppercase shrink-0"
       title={compact ? `${user?.name || user?.username || 'User'} (${user?.role || 'Staff'})` : undefined}
     >
       {user?.username?.[0] || 'U'}
@@ -261,7 +261,7 @@ export const Layout = ({ children }) => {
     data, refreshData, isSyncing, isOnline, pendingSyncCount,
     confirmDialog, showConfirmDialog, closeConfirmDialog
   } = useApp();
-  const { currentUser, logout } = useAuth();
+  const { currentUser, logout, activeSheet, isViewingOtherSheet, returnToOwnSheet } = useAuth();
   const { lock: lockAdmin } = useAdminLock();
   const [adminOpen, setAdminOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -278,7 +278,7 @@ export const Layout = ({ children }) => {
   const mainRef = useRef(null);
 
   const logoSrc = data?.settings?.logo || logoImg;
-  const pageTitle = PAGE_TITLES[location.pathname] || 'Boxy';
+  const pageTitle = PAGE_TITLES[location.pathname] || 'Ashvo POS';
 
   // Android back button closes the drawer first.
   useBackHandler(mobileMenuOpen, () => setMobileMenuOpen(false));
@@ -300,7 +300,9 @@ export const Layout = ({ children }) => {
     setMobileMenuOpen(false);
     showConfirmDialog({
       title: 'Log out?',
-      message: 'You will need to sign in again to use Boxy.',
+      message: 'You will need internet to sign in again.' + (pendingSyncCount > 0
+        ? ` ${pendingSyncCount} change(s) have not synced yet. They stay on this device and upload when someone signs in to this sheet here.`
+        : ''),
       type: 'danger',
       icon: 'logout',
       confirmText: 'Log out',
@@ -338,12 +340,12 @@ export const Layout = ({ children }) => {
         }`}
       >
         <div className={`flex items-center h-16 shrink-0 ${sidebarCollapsed ? 'justify-center' : 'justify-between px-4'}`}>
-          <button type="button" onClick={toggleSidebar} className="flex items-center gap-3 min-w-0" title="Boxy Cloud Kitchen">
-            <img src={logoSrc} alt="Boxy logo" className="w-9 h-9 rounded-xl object-cover shrink-0" />
+          <button type="button" onClick={toggleSidebar} className="flex items-center gap-3 min-w-0" title="Ashvo POS">
+            <img src={logoSrc} alt="Company logo" className="w-9 h-9 rounded-xl object-cover shrink-0" />
             {!sidebarCollapsed && (
               <span className="min-w-0 text-left">
-                <span className="block text-base font-semibold text-slate-900 dark:text-white leading-tight">Boxy</span>
-                <span className="block text-xs text-slate-500 dark:text-neutral-500 truncate">Cloud Kitchen</span>
+                <span className="block text-base font-semibold text-brand leading-tight">Ashvo POS</span>
+                <span className="block text-xs text-slate-500 dark:text-neutral-500 truncate">{data?.settings?.companyName}</span>
               </span>
             )}
           </button>
@@ -440,7 +442,7 @@ export const Layout = ({ children }) => {
                 <button
                   type="button"
                   onClick={() => navigate('/pos')}
-                  className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition-colors"
+                  className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-brand text-white text-sm font-medium transition-colors"
                 >
                   <Plus className="w-4 h-4" />
                   <span>New sale</span>
@@ -459,6 +461,19 @@ export const Layout = ({ children }) => {
             </div>
           </div>
         </header>
+
+        {isViewingOtherSheet && (
+          <div className="shrink-0 flex items-center justify-between gap-3 px-3 sm:px-4 md:px-6 py-2 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-sm">
+            <span className="min-w-0 truncate">You are working in <strong>{activeSheet.ownerName}</strong>&apos;s data</span>
+            <button
+              type="button"
+              onClick={() => { navigate('/'); returnToOwnSheet(); }}
+              className="shrink-0 font-medium underline underline-offset-2"
+            >
+              Back to admin page
+            </button>
+          </div>
+        )}
 
         <main ref={mainRef} className="flex-1 overflow-y-auto overscroll-contain px-3 sm:px-4 md:px-6 lg:px-8 pt-4 md:pt-6 pb-bottom-nav md:pb-8">
           <div key={location.pathname} className="max-w-7xl mx-auto space-y-6 animate-fadeIn">
@@ -480,7 +495,7 @@ export const Layout = ({ children }) => {
                     isActive ? 'text-indigo-600 dark:text-indigo-400 font-medium' : 'text-slate-500 dark:text-neutral-500'
                   }`}
                 >
-                  <span className={`flex items-center justify-center w-12 h-7 rounded-full transition-colors ${isActive ? 'bg-indigo-50 dark:bg-neutral-900' : ''}`}>
+                  <span className={`flex items-center justify-center w-12 h-7 rounded-full transition-colors ${isActive ? 'bg-indigo-50 dark:bg-indigo-950' : ''}`}>
                     <Icon className="w-5 h-5" strokeWidth={isActive ? 2.2 : 1.8} />
                   </span>
                   <span>{tab.name}</span>
@@ -508,10 +523,10 @@ export const Layout = ({ children }) => {
           <div className="relative w-[300px] max-w-[85vw] h-full flex flex-col bg-white dark:bg-neutral-950 shadow-xl animate-slideRight pt-safe pb-safe pl-safe">
             <div className="flex items-center justify-between h-16 px-4 border-b border-slate-100 dark:border-neutral-800 shrink-0">
               <div className="flex items-center gap-3 min-w-0">
-                <img src={logoSrc} alt="Boxy logo" className="w-9 h-9 rounded-xl object-cover" />
+                <img src={logoSrc} alt="Company logo" className="w-9 h-9 rounded-xl object-cover" />
                 <div className="min-w-0">
-                  <p className="text-base font-semibold text-slate-900 dark:text-white leading-tight">Boxy</p>
-                  <p className="text-xs text-slate-500 dark:text-neutral-500 truncate">Cloud Kitchen</p>
+                  <p className="text-base font-semibold text-brand leading-tight">Ashvo POS</p>
+                  <p className="text-xs text-slate-500 dark:text-neutral-500 truncate">{data?.settings?.companyName}</p>
                 </div>
               </div>
               <button

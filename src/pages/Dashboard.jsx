@@ -99,12 +99,12 @@ export const Dashboard = () => {
         <div className="flex items-center gap-3 min-w-0">
           <img
             src={appLogo}
-            alt="Boxy Logo"
+            alt="Company logo"
             className="w-11 h-11 rounded-xl object-cover shrink-0"
           />
           <div className="min-w-0">
             <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white truncate">
-              {data?.settings?.companyName || 'Boxy Cloud Kitchen'}
+              {data?.settings?.companyName || 'Ashvo POS'}
             </h2>
             <p className="text-xs text-slate-500 dark:text-neutral-400 flex items-center gap-1.5 mt-0.5">
               <Calendar className="w-3.5 h-3.5" />
@@ -257,8 +257,8 @@ export const Dashboard = () => {
                 <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
                   <defs>
                     <linearGradient id="salesGradientSimple" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.35}/>
-                      <stop offset="95%" stopColor="#4f46e5" stopOpacity={0.0}/>
+                      <stop offset="5%" stopColor="#0b84ff" stopOpacity={0.35}/>
+                      <stop offset="95%" stopColor="#0b84ff" stopOpacity={0.0}/>
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDark ? '#262626' : '#e2e8f0'} />
@@ -272,7 +272,7 @@ export const Dashboard = () => {
                     type="monotone"
                     dataKey="sales"
                     name="Daily Sales"
-                    stroke="#4f46e5"
+                    stroke="#0b84ff"
                     strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#salesGradientSimple)"

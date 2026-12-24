@@ -21,11 +21,12 @@ import { printOrderReceipt } from '../utils/receiptPrinter';
 import { shareBillAsPNGViaWhatsApp, downloadBillPNG } from '../utils/billImageUtils';
 import { WhatsAppShareDialog } from '../components/bill/WhatsAppShareDialog';
 import { exportOrdersPDF } from '../utils/pdfExportUtils';
-import { DEFAULT_SHEET_URL } from '../services/apiService';
+import { useAuth } from '../context/AuthContext';
 import { formatMoney } from '../utils/format';
 import { useCollections } from '../hooks/useCollections';
 
 export const OrdersHistory = () => {
+  const { activeSheet } = useAuth();
   const { data, showToast, refundAndRestockOrder, showConfirmDialog, deleteItem } = useApp();
   const { isUnlocked: adminUnlocked, requestUnlock } = useAdminLock();
 
@@ -284,7 +285,7 @@ export const OrdersHistory = () => {
         <div className="flex flex-wrap items-center gap-2">
           {/* Direct Link to Google Sheet Database */}
           <a
-            href={DEFAULT_SHEET_URL}
+            href={activeSheet?.url}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs transition-colors"
@@ -299,7 +300,7 @@ export const OrdersHistory = () => {
             variant="primary"
             icon={Download}
             size="sm"
-            className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm text-xs"
+            className="bg-brand text-white shadow-sm text-xs"
           >
             Export to PDF
           </Button>
@@ -364,9 +365,9 @@ export const OrdersHistory = () => {
           <div className="space-y-4 pt-2">
             <div id="printable-receipt-history" className="p-5 bg-white text-slate-900 border border-slate-200 rounded-2xl font-mono text-xs shadow-inner space-y-3">
               <div className="text-center space-y-0.5 border-b border-dashed border-slate-300 pb-3 flex flex-col items-center">
-                <img src={data?.settings?.logo || '/logo.jpg'} alt="Logo" className="w-12 h-12 rounded-xl object-cover mb-2 ring-1 ring-amber-400/40 shadow-xs" />
-                <h3 className="font-bold text-sm tracking-wider uppercase">{data?.settings?.companyName || 'BOXY CLOUD KITCHEN'}</h3>
-                <p className="text-[11px] text-slate-500">{data?.settings?.tagline || 'Est. 2022'}</p>
+                <img src={data?.settings?.logo || '/logo.jpg'} alt="Logo" className="w-12 h-12 rounded-xl object-cover mb-2 ring-1 ring-slate-200 shadow-xs" />
+                <h3 className="font-bold text-sm tracking-wider uppercase">{data?.settings?.companyName || 'ASHVO POS'}</h3>
+                <p className="text-[11px] text-slate-500">{data?.settings?.tagline}</p>
                 <p className="text-[11px] text-slate-500">Invoice: #{selectedOrder.invoiceNumber}</p>
                 <p className="text-[11px] text-slate-500">Date: {new Date(selectedOrder.date).toLocaleString('en-GB')}</p>
                 <p className="text-[11px] text-slate-500">Client: {selectedOrder.customerName || 'Walk-in'}</p>
@@ -417,7 +418,7 @@ export const OrdersHistory = () => {
               </div>
 
               <div className="text-center pt-1 text-[11px] text-slate-500">
-                <p>{data?.settings?.invoiceFooter || 'Thank you for ordering with Boxy Cloud Kitchen!'}</p>
+                <p>{data?.settings?.invoiceFooter || 'Thank you for your order!'}</p>
               </div>
             </div>
 

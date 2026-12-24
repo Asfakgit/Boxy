@@ -1,5 +1,5 @@
 /**
- * Boxy Cloud Kitchen — Centralized Unit Conversion & Recipe Cost Engine
+ * Ashvo POS — Centralized Unit Conversion & Recipe Cost Engine
  * 
  * Accurately converts between recipe preparation units (e.g., grams, ml)
  * and inventory stocking units (e.g., kg, litres) for live food preparation.

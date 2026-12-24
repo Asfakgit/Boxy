@@ -81,9 +81,9 @@ const drawRoundedRect = (ctx, x, y, width, height, radius) => {
  */
 export const renderReceiptToCanvas = async (order, settings = {}) => {
   const currency = settings.currencySymbol || '₹';
-  const companyName = (settings.companyName || 'BOXY CLOUD KITCHEN').toUpperCase();
-  const tagline = settings.tagline || 'Speedy & Professional Cloud Kitchen POS';
-  const footer = settings.invoiceFooter || 'Thank you for choosing Boxy Cloud Kitchen! Freshness & quality guaranteed.';
+  const companyName = (settings.companyName || 'ASHVO POS').toUpperCase();
+  const tagline = settings.tagline || '';
+  const footer = settings.invoiceFooter || 'Thank you for your order!';
   const logoSrc = settings.logo || '/logo.jpg';
 
   const items = getBillItems(order);
@@ -145,7 +145,7 @@ export const renderReceiptToCanvas = async (order, settings = {}) => {
     ctx.restore();
 
     // Subtle logo ring
-    ctx.strokeStyle = '#f59e0b';
+    ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 1.5;
     drawRoundedRect(ctx, logoX, currentY, logoSize, logoSize, 12);
     ctx.stroke();
@@ -188,7 +188,7 @@ export const renderReceiptToCanvas = async (order, settings = {}) => {
     { label: 'Invoice #:', value: `#${order.invoiceNumber}`, isBoldVal: true },
     { label: 'Date:', value: dateFormatted },
     { label: 'Client:', value: order.customerName || 'Walk-in Customer' },
-    { label: 'Payment:', value: order.paymentMethod || 'Cash', valColor: '#4338ca', isBoldVal: true }
+    { label: 'Payment:', value: order.paymentMethod || 'Cash', valColor: '#0b4bd1', isBoldVal: true }
   ];
 
   metaRows.forEach((row, i) => {
@@ -346,7 +346,7 @@ export const renderReceiptToCanvas = async (order, settings = {}) => {
   ctx.fillText(`Total Paid (${order.paymentMethod || 'Cash'}):`, paddingX + 12, currentY + 23);
 
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#4338ca';
+  ctx.fillStyle = '#0b4bd1';
   ctx.font = '900 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace';
   ctx.fillText(fmtVal(order.totalAmount, currency), logicalWidth - paddingX - 12, currentY + 23);
 
@@ -403,7 +403,7 @@ export const downloadBillPNG = async (order, settings = {}) => {
  * those are all on the bill itself.
  */
 export const buildBillGreeting = (order, settings = {}) => {
-  const companyName = settings.companyName || 'Boxy Cloud Kitchen';
+  const companyName = settings.companyName || 'Ashvo POS';
   const name = String(order?.customerName || '').trim();
   const hasName = name && !/^walk-?in/i.test(name);
   return (

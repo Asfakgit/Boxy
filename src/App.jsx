@@ -9,6 +9,7 @@ import { AdminRoute } from './components/admin/AdminLock';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { Layout } from './components/layout/Layout';
 import { Login } from './pages/Login';
+import { IS_ADMIN_AREA } from './utils/area';
 
 // Pages are split into their own chunks so the app (and login screen) opens
 // quickly on phones. They are all preloaded right after sign-in, so moving
@@ -42,6 +43,7 @@ const SettingsConfiguration = page('SettingsConfiguration');
 const ItemManagement = page('ItemManagement');
 const PartnerManagement = page('PartnerManagement');
 const LabourManagement = page('LabourManagement');
+const AdminPanel = lazy(() => import('./pages/AdminPanel').then(m => ({ default: m.AdminPanel })));
 
 const preloadAllPages = () => {
   Object.values(pageLoaders).forEach(load => load().catch(() => {}));
@@ -54,19 +56,28 @@ const PageLoader = () => (
 );
 
 const AppContent = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isViewingOtherSheet } = useAuth();
+  const showAdminPanel = IS_ADMIN_AREA && !isViewingOtherSheet;
   const location = useLocation();
 
   useEffect(() => {
-    if (!isAuthenticated) return undefined;
+    if (!isAuthenticated || showAdminPanel) return undefined;
     const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 300));
     const cancel = window.cancelIdleCallback || clearTimeout;
     const handle = idle(preloadAllPages);
     return () => cancel(handle);
-  }, [isAuthenticated]);
+  }, [isAuthenticated, showAdminPanel]);
 
   if (!isAuthenticated) {
     return <Login />;
+  }
+
+  if (showAdminPanel) {
+    return (
+      <ErrorBoundary>
+        <Suspense fallback={<PageLoader />}><AdminPanel /></Suspense>
+      </ErrorBoundary>
+    );
   }
 
   return (
@@ -94,17 +105,24 @@ const AppContent = () => {
   );
 };
 
+// Each Google Sheet gets a fresh AppProvider, so nothing (cart, records, sync)
+// carries over between users.
+const SheetProvider = ({ children }) => {
+  const { activeSheet } = useAuth();
+  return <AppProvider key={activeSheet?.id || 'signed-out'}>{children}</AppProvider>;
+};
+
 export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <AppProvider>
+        <SheetProvider>
           <AdminLockProvider>
-            <Router>
+            <Router basename={IS_ADMIN_AREA ? '/admin' : '/'}>
               <AppContent />
             </Router>
           </AdminLockProvider>
-        </AppProvider>
+        </SheetProvider>
       </AuthProvider>
     </ThemeProvider>
   );

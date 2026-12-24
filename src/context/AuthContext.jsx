@@ -1,143 +1,169 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { accountRequest, createStore, onAccessLost } from '../services/apiService';
+import { IS_ADMIN_AREA, goToAdminArea } from '../utils/area';
 
 const AuthContext = createContext();
 
-const USERS_STORAGE_KEY = 'boxy_users_v2';
-const SESSION_STORAGE_KEY = 'boxy_session_v2';
+// Separate sign-ins, so the admin page and a company can be open side by side.
+const COMPANY_SESSION_KEY = 'boxy_session_v3';
+const ADMIN_SESSION_KEY = 'boxy_admin_session_v1';
+const SESSION_STORAGE_KEY = IS_ADMIN_AREA ? ADMIN_SESSION_KEY : COMPANY_SESSION_KEY;
+const ADMIN_UNLOCK_KEY = 'boxy_admin_unlock_v1';
 
-const ENV_USERNAME = import.meta.env.VITE_DEFAULT_USERNAME || 'Boxy';
-const ENV_PASSWORD = import.meta.env.VITE_DEFAULT_PASSWORD || 'Boxy@123';
+/**
+ * Session: { token, user, ownSheet, sheet }
+ * `sheet` is the Google Sheet in use. It differs from `ownSheet` only while the
+ * administrator is looking at another user's data.
+ * Usernames and passwords are checked by the Apps Script, never on the device.
+ */
+const createSession = ({ token, user }) => {
+  const ownSheet = { ...user.sheet, ownerName: user.name };
+  return { token, user, ownSheet, sheet: ownSheet };
+};
 
-const DEFAULT_USERS = [
-  {
-    id: 'usr_admin',
-    username: ENV_USERNAME,
-    password: ENV_PASSWORD,
-    name: `${ENV_USERNAME} Admin`,
-    role: 'Administrator'
-  },
-  {
-    id: 'usr_cashier',
-    username: 'cashier',
-    password: '123',
-    name: 'Cashier Staff',
-    role: 'Staff'
+const isAdministratorSession = (session) => session.user?.role === 'Administrator';
+
+/** The administrator always works in the admin area. */
+const continueInAdminArea = (session) => {
+  localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ ...session, sheet: session.ownSheet }));
+  localStorage.removeItem(COMPANY_SESSION_KEY);
+  goToAdminArea();
+};
+
+const readSession = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY));
+    if (!saved?.token || !saved.sheet?.id) return null;
+    if (!IS_ADMIN_AREA && isAdministratorSession(saved)) {
+      continueInAdminArea(saved); // signed in before the admin page was separate
+      return null;
+    }
+    return saved;
+  } catch {
+    return null;
   }
-];
+};
 
 export const AuthProvider = ({ children }) => {
-  const [users, setUsers] = useState(() => {
+  const [session, setSession] = useState(readSession);
+  const [notice, setNotice] = useState('');
+  const store = useMemo(() => createStore(session), [session]);
+
+  const saveSession = useCallback((next) => {
+    if (next) localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(next));
+    else localStorage.removeItem(SESSION_STORAGE_KEY);
+    setSession(next);
+  }, []);
+
+  // Reports, Settings etc. are open to the administrator without the extra password.
+  const unlockAdminMenu = () => {
+    try { sessionStorage.setItem(ADMIN_UNLOCK_KEY, JSON.stringify({ lastActivity: Date.now() })); } catch { /* storage blocked */ }
+  };
+  // The next person to sign in must unlock Admin themselves.
+  const relockAdmin = () => {
+    try { sessionStorage.removeItem(ADMIN_UNLOCK_KEY); } catch { /* storage blocked */ }
+  };
+
+  /** Check the login with the server. Pass the result to startSession(). */
+  const authenticate = useCallback(async (username, password) => {
     try {
-      const saved = localStorage.getItem(USERS_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        // Ensure admin account always matches the current .env credentials
-        const adminIdx = parsed.findIndex(u => u.id === 'usr_admin');
-        if (adminIdx !== -1) {
-          parsed[adminIdx].username = ENV_USERNAME;
-          parsed[adminIdx].password = ENV_PASSWORD;
-          parsed[adminIdx].name = `${ENV_USERNAME} Admin`;
-          return parsed;
-        }
-        return parsed;
+      const session = createSession(await accountRequest('login', { username, password }));
+      if (IS_ADMIN_AREA && !isAdministratorSession(session)) {
+        return { success: false, error: 'This is not an administrator login. Use the company sign-in instead.' };
       }
-    } catch {
-      // Fallback
+      return { success: true, session };
+    } catch (err) {
+      return { success: false, error: err.message, needsSetup: err.code === 'SETUP' };
     }
-    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(DEFAULT_USERS));
-    return DEFAULT_USERS;
-  });
+  }, []);
 
-  const [currentUser, setCurrentUser] = useState(() => {
+  /** First-time setup or admin password reset, using the code from setupAdmin. */
+  const createAdministrator = async (code, username, password) => {
     try {
-      const savedSession = localStorage.getItem(SESSION_STORAGE_KEY);
-      if (savedSession) return JSON.parse(savedSession);
-    } catch {
-      // Fallback
+      return { success: true, session: createSession(await accountRequest('createAdministrator', { code, username, password })) };
+    } catch (err) {
+      return { success: false, error: err.message };
     }
-    return null;
-  });
-
-  useEffect(() => {
-    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
-  }, [users]);
-
-  const findUser = (username, password) => {
-    const trimmedUser = (username || '').trim().toLowerCase();
-    const trimmedPass = (password || '').trim();
-    return users.find(
-      u => u.username.toLowerCase() === trimmedUser && u.password === trimmedPass
-    );
   };
 
-  // Check credentials without starting a session (lets the login screen
-  // play its success animation before switching to the app).
-  const verifyCredentials = (username, password) => Boolean(findUser(username, password));
-
-  const login = (username, password) => {
-    const matched = findUser(username, password);
-
-    if (matched) {
-      const sessionData = {
-        id: matched.id,
-        username: matched.username,
-        name: matched.name,
-        role: matched.role,
-        loginTime: new Date().toISOString()
-      };
-      setCurrentUser(sessionData);
-      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionData));
-      return { success: true, user: sessionData };
+  /** Sign-up from the login screen. The administrator has to approve it. */
+  const requestAccess = async (name, username, password) => {
+    try {
+      await accountRequest('requestAccess', { name, username, password });
+      return { success: true };
+    } catch (err) {
+      return { success: false, error: err.message };
     }
-
-    return { success: false, error: 'Incorrect username or password' };
   };
 
-  const logout = () => {
-    setCurrentUser(null);
-    localStorage.removeItem(SESSION_STORAGE_KEY);
+  const startSession = useCallback((next) => {
+    relockAdmin();
+    if (!IS_ADMIN_AREA && isAdministratorSession(next)) {
+      continueInAdminArea(next);
+      return;
+    }
+    setNotice('');
+    saveSession(next);
+  }, [saveSession]);
+
+  const logout = useCallback(() => {
+    relockAdmin();
+    saveSession(null);
+  }, [saveSession]);
+
+  // The server ended the session: password changed, login turned off, sheet
+  // moved. Unsynced changes stay queued on the device for that sheet.
+  useEffect(() => onAccessLost((code, token, message) => {
+    if (!session || token !== session.token) return;
+    if (code === 'SHEET' && session.sheet.id !== session.ownSheet.id) {
+      saveSession({ ...session, sheet: session.ownSheet });
+      return;
+    }
+    setNotice(message);
+    logout();
+  }), [session, saveSession, logout]);
+
+  const changeCredentials = async (currentPassword, username, newPassword) => {
+    try {
+      const result = await accountRequest('changeCredentials', { currentPassword, username, newPassword }, session.token);
+      saveSession({ ...session, token: result.token, user: result.user });
+      return { success: true };
+    } catch (err) {
+      return { success: false, error: err.message };
+    }
   };
 
-  const changeCredentials = (oldPassword, newUsername, newPassword) => {
-    if (!currentUser) return { success: false, error: 'Not authenticated' };
+  const token = session?.token;
+  const manageUsers = useCallback((action, payload) => accountRequest(action, payload, token), [token]);
 
-    const userIdx = users.findIndex(u => u.id === currentUser.id);
-    if (userIdx === -1) return { success: false, error: 'User not found' };
-
-    if (users[userIdx].password !== oldPassword.trim()) {
-      return { success: false, error: 'Current password is incorrect' };
-    }
-
-    const updatedUser = {
-      ...users[userIdx],
-      username: (newUsername || users[userIdx].username).trim().toLowerCase(),
-      password: (newPassword || users[userIdx].password).trim()
-    };
-
-    const nextUsers = [...users];
-    nextUsers[userIdx] = updatedUser;
-    setUsers(nextUsers);
-
-    const nextSession = {
-      ...currentUser,
-      username: updatedUser.username
-    };
-    setCurrentUser(nextSession);
-    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(nextSession));
-
-    return { success: true };
+  /** Administrator only (the server checks): work in another user's sheet. */
+  const openUserSheet = (user) => {
+    unlockAdminMenu();
+    saveSession({ ...session, sheet: { ...user.sheet, ownerName: user.name } });
+  };
+  const returnToOwnSheet = () => {
+    relockAdmin();
+    saveSession({ ...session, sheet: session.ownSheet });
   };
 
   return (
     <AuthContext.Provider
       value={{
-        currentUser,
-        isAuthenticated: Boolean(currentUser),
-        login,
-        verifyCredentials,
+        currentUser: session?.user || null,
+        isAuthenticated: Boolean(session),
+        activeSheet: session?.sheet || null,
+        isViewingOtherSheet: Boolean(session) && session.sheet.id !== session.ownSheet.id,
+        store,
+        notice,
+        authenticate,
+        createAdministrator,
+        requestAccess,
+        startSession,
         logout,
         changeCredentials,
-        users
+        manageUsers,
+        openUserSheet,
+        returnToOwnSheet
       }}
     >
       {children}
@@ -152,4 +178,3 @@ export const useAuth = () => {
   }
   return context;
 };
-

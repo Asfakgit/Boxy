@@ -21,22 +21,21 @@ import {
   ExternalLink,
   Trash2
 } from 'lucide-react';
-import { DEFAULT_SHEET_URL } from '../services/apiService';
 import { saveFile } from '../utils/nativeBridge';
 
 export const SettingsConfiguration = () => {
   const { data, saveSettings, forceSyncFromSheets, clearAllDatabaseData, showConfirmDialog, isLoading, isSyncing } = useApp();
   const { theme, toggleTheme } = useTheme();
-  const { currentUser, changeCredentials } = useAuth();
+  const { currentUser, changeCredentials, activeSheet } = useAuth();
 
   // Settings State
   const [logo, setLogo] = useState(data?.settings?.logo || '/logo.jpg');
-  // Boxy always uses Indian Rupees.
+  // The app always uses Indian Rupees.
   const currencySymbol = '₹';
   const [taxRate, setTaxRate] = useState(String(data?.settings?.taxRate ?? '0'));
-  const [companyName, setCompanyName] = useState(data?.settings?.companyName || 'Boxy Cloud Kitchen');
+  const [companyName, setCompanyName] = useState(data?.settings?.companyName || 'Ashvo POS');
   const [invoiceFooter, setInvoiceFooter] = useState(
-    data?.settings?.invoiceFooter || 'Thank you for choosing Boxy Cloud Kitchen! Freshness & speed guaranteed.'
+    data?.settings?.invoiceFooter || 'Thank you for your order!'
   );
 
   const [lastSyncTime, setLastSyncTime] = useState(new Date().toLocaleTimeString());
@@ -44,9 +43,10 @@ export const SettingsConfiguration = () => {
 
   // Security Credentials State
   const [oldPassword, setOldPassword] = useState('');
-  const [editUsername, setEditUsername] = useState(currentUser?.username || 'Boxy');
+  const [editUsername, setEditUsername] = useState(currentUser?.username || '');
   const [editPassword, setEditPassword] = useState('');
   const [credMessage, setCredMessage] = useState(null);
+  const [savingCreds, setSavingCreds] = useState(false);
 
   const handleLogoUpload = (e) => {
     const file = e.target.files?.[0];
@@ -89,14 +89,16 @@ export const SettingsConfiguration = () => {
     reader.readAsDataURL(file);
   };
 
-  const handleUpdateCredentials = (e) => {
+  const handleUpdateCredentials = async (e) => {
     e.preventDefault();
     setCredMessage(null);
     if (!oldPassword) {
       setCredMessage({ type: 'error', text: 'Please enter your current password to confirm changes.' });
       return;
     }
-    const res = changeCredentials(oldPassword, editUsername, editPassword || oldPassword);
+    setSavingCreds(true);
+    const res = await changeCredentials(oldPassword, editUsername, editPassword);
+    setSavingCreds(false);
     if (res.success) {
       setCredMessage({ type: 'success', text: 'Login credentials updated successfully!' });
       setOldPassword('');
@@ -134,7 +136,7 @@ export const SettingsConfiguration = () => {
   const handleDownloadBackup = () => {
     saveFile(
       JSON.stringify(data, null, 2),
-      `Boxy_Backup_${new Date().toISOString().split('T')[0]}.json`,
+      `Ashvo_POS_Backup_${new Date().toISOString().split('T')[0]}.json`,
       'application/json'
     ).catch(err => console.error('Backup export failed:', err));
   };
@@ -182,7 +184,7 @@ export const SettingsConfiguration = () => {
 
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <a
-                href={DEFAULT_SHEET_URL}
+                href={activeSheet?.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 transition-colors shadow-2xs"
@@ -196,7 +198,7 @@ export const SettingsConfiguration = () => {
                 icon={RefreshCw}
                 onClick={handleManualSync}
                 isLoading={isSyncing || isLoading}
-                className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-xs font-bold px-5 py-2.5 shadow-sm"
+                className="w-full sm:w-auto bg-brand text-xs font-bold px-5 py-2.5 shadow-sm"
               >
                 {isSyncing || isLoading ? 'Syncing...' : 'Sync Now'}
               </Button>
@@ -224,7 +226,7 @@ export const SettingsConfiguration = () => {
               <img
                 src={logo || '/logo.jpg'}
                 alt="Brand Logo"
-                className="w-16 h-16 rounded-2xl object-cover ring-2 ring-amber-400/50 shadow-md shadow-amber-500/20 shrink-0 bg-slate-900"
+                className="w-16 h-16 rounded-2xl object-cover ring-2 ring-indigo-400/50 shadow-md shadow-indigo-500/20 shrink-0 bg-slate-900"
               />
               <div>
                 <h4 className="font-semibold text-sm text-slate-900 dark:text-white">Official Brand Logo</h4>
@@ -237,7 +239,7 @@ export const SettingsConfiguration = () => {
             <div className="flex items-center gap-2 shrink-0">
               <label
                 htmlFor="settings-logo-input"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer shadow-xs transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-brand text-white cursor-pointer shadow-xs transition-colors"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>Change Logo</span>
@@ -271,7 +273,7 @@ export const SettingsConfiguration = () => {
                 required
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
-                placeholder="Boxy Cloud Kitchen"
+                placeholder="Your company name"
                 className="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold"
               />
             </div>
@@ -306,7 +308,7 @@ export const SettingsConfiguration = () => {
               type="text"
               value={invoiceFooter}
               onChange={(e) => setInvoiceFooter(e.target.value)}
-              placeholder="Thank you for dining with Boxy Cloud Kitchen!"
+              placeholder="Thank you for your order!"
               className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
             />
           </div>
@@ -376,7 +378,7 @@ export const SettingsConfiguration = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                New Password (leave blank to keep current)
+                New Password (min 6 characters, blank to keep current)
               </label>
               <input
                 type="password"
@@ -403,7 +405,7 @@ export const SettingsConfiguration = () => {
           </div>
 
           <div className="flex justify-end pt-2">
-            <Button type="submit" variant="primary" icon={KeyRound} className="bg-indigo-600 hover:bg-indigo-700 text-xs">
+            <Button type="submit" variant="primary" icon={KeyRound} isLoading={savingCreds} className="bg-brand text-xs">
               Save New Credentials
             </Button>
           </div>

@@ -98,7 +98,7 @@ export const SupplierManagement = () => {
       accessor: 'name',
       render: (r) => (
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-xs flex-shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xs flex-shrink-0">
             <Building2 className="w-4 h-4" />
           </div>
           <div>
@@ -152,7 +152,7 @@ export const SupplierManagement = () => {
             size="sm"
             variant="outline"
             onClick={() => navigate(`/reports?tab=supplier-ledger&supplierId=${r.id}`)}
-            className="text-xs h-7 px-2 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800 hover:bg-amber-50 dark:hover:bg-amber-950/40"
+            className="text-xs h-7 px-2 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-800 hover:bg-purple-50 dark:hover:bg-purple-950/40"
             title="View Vendor Ledger & Statement"
           >
             <FileText className="w-3.5 h-3.5 mr-1" />
@@ -217,7 +217,7 @@ export const SupplierManagement = () => {
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Registered Suppliers</p>
             <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-0.5">{suppliers.length} Vendors</h3>
           </div>
-          <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 flex items-center justify-center shrink-0">
             <Building2 className="w-4 h-4" />
           </div>
         </div>
@@ -227,7 +227,7 @@ export const SupplierManagement = () => {
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Payables Due</p>
             <h3 className="text-lg sm:text-xl font-bold text-amber-600 mt-0.5">{fmt(totalPayables)}</h3>
           </div>
-          <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 flex items-center justify-center shrink-0">
             <IndianRupee className="w-4 h-4" />
           </div>
         </div>

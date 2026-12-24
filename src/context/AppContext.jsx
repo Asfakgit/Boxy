@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { api, getDatabase, saveDatabase, flushOutbox, getPendingSyncCount, subscribeOutbox, getSaleItems, SALE_CANCELLED_TYPE } from '../services/apiService';
+import { getSaleItems, SALE_CANCELLED_TYPE } from '../services/apiService';
+import { useAuth } from './AuthContext';
 import { onAppResume } from '../utils/nativeBridge';
 import { convertQuantity } from '../utils/unitConverter';
 
@@ -27,6 +28,11 @@ const getCollectionKey = (sheetName) => {
 const getItemId = (item) => String(item?.code || item?.id || item?.invoiceNumber || item?.purchaseNumber || '');
 
 export const AppProvider = ({ children }) => {
+  // Data and sync for the signed-in user's Google Sheet. App.jsx remounts this
+  // provider when the sheet changes.
+  const { store } = useAuth();
+  const { signedIn, api, getDatabase, saveDatabase, flushOutbox, getPendingSyncCount, subscribeOutbox } = store;
+
   // Database State
   const [data, setData] = useState(() => getDatabase());
 
@@ -37,7 +43,7 @@ export const AppProvider = ({ children }) => {
       saveDatabase(next);
       return next;
     });
-  }, []);
+  }, [saveDatabase]);
   const [metrics, setMetrics] = useState({
     todaySales: 0,
     totalSales: 0,
@@ -110,6 +116,7 @@ export const AppProvider = ({ children }) => {
 
   // Refresh All Data from Google Sheets with Smart Local-First Merge
   const refreshData = useCallback(async (silent = false) => {
+    if (!signedIn) return;
     if (!silent) setIsSyncing(true);
     try {
       // Push offline changes first. While anything is still pending, the cloud
@@ -176,7 +183,7 @@ export const AppProvider = ({ children }) => {
     } finally {
       if (!silent) setIsSyncing(false);
     }
-  }, []);
+  }, [signedIn, api, flushOutbox, saveDatabase]);
 
   useEffect(() => {
     refreshData();
@@ -210,7 +217,7 @@ export const AppProvider = ({ children }) => {
       removeResume();
       clearInterval(timer);
     };
-  }, [refreshData]);
+  }, [refreshData, getPendingSyncCount, subscribeOutbox]);
 
   // POS Cart Methods
   const addToCart = (product, quantity = 1) => {

@@ -20,7 +20,7 @@ export const Button = ({
     'disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]';
 
   const variants = {
-    primary: 'bg-indigo-600 hover:bg-indigo-700 text-white',
+    primary: 'bg-brand text-white',
     secondary: 'bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-neutral-900 dark:hover:bg-neutral-800 dark:text-neutral-200',
     outline: 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 dark:bg-transparent dark:text-neutral-200 dark:border-neutral-800 dark:hover:bg-neutral-900',
     danger: 'bg-rose-600 hover:bg-rose-700 text-white',

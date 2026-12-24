@@ -4,6 +4,9 @@ import { useApp } from '../context/AppContext';
 import { useTheme } from '../context/ThemeContext';
 import { useBackHandler } from '../hooks/useBackHandler';
 import { exitApp, isNative } from '../utils/nativeBridge';
+import { AdminSetupDialog } from '../components/admin/AdminSetupDialog';
+import { SignUpDialog } from '../components/admin/SignUpDialog';
+import { IS_ADMIN_AREA, goToAdminArea, goToCompanyArea } from '../utils/area';
 import logoImg from '../assets/logo.jpeg';
 import {
   Lock,
@@ -13,12 +16,12 @@ import {
   AlertCircle,
   ArrowRight,
   Loader2,
+  UserPlus,
   Sun,
   Moon
 } from 'lucide-react';
 
 // Timings for the sign-in sequence (ms).
-const VERIFY_DELAY = 350;
 const SUCCESS_HOLD = 450;
 const EXIT_DURATION = 300;
 
@@ -32,25 +35,26 @@ const CheckMark = () => (
 );
 
 export const Login = () => {
-  const { login, verifyCredentials } = useAuth();
+  const { authenticate, startSession, notice } = useAuth();
   const { data } = useApp();
   const { theme, toggleTheme } = useTheme();
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(notice);
   const [errorKey, setErrorKey] = useState(0);
   // idle → loading → success → leaving  (or back to idle on error)
   const [status, setStatus] = useState('idle');
+  const [dialog, setDialog] = useState(null); // null | 'setup' | 'signup'
   const timers = useRef([]);
 
-  const logoSrc = data?.settings?.logo || logoImg;
-  const companyName = data?.settings?.companyName || 'Boxy Cloud Kitchen';
+  const logoSrc = (!IS_ADMIN_AREA && data?.settings?.logo) || logoImg;
+  const companyName = data?.settings?.companyName || 'Ashvo POS';
   const busy = status !== 'idle';
 
-  // Back button on the login screen closes the app.
-  useBackHandler(true, exitApp);
+  // Back button: admin sign-in returns to the company one, which closes the app.
+  useBackHandler(true, IS_ADMIN_AREA ? goToCompanyArea : exitApp);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -58,7 +62,7 @@ export const Login = () => {
     timers.current.push(setTimeout(fn, ms));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (busy) return;
 
@@ -66,24 +70,17 @@ export const Login = () => {
     setStatus('loading');
     document.activeElement?.blur?.(); // close the on-screen keyboard
 
-    later(() => {
-      if (!verifyCredentials(username, password)) {
-        setStatus('idle');
-        setError('Incorrect username or password');
-        setErrorKey(k => k + 1);
-        return;
-      }
-      setStatus('success');
-      later(() => setStatus('leaving'), SUCCESS_HOLD);
-      later(() => {
-        const res = login(username, password);
-        if (!res.success) {
-          setStatus('idle');
-          setError(res.error || 'Unable to sign in. Please try again.');
-          setErrorKey(k => k + 1);
-        }
-      }, SUCCESS_HOLD + EXIT_DURATION);
-    }, VERIFY_DELAY);
+    const res = await authenticate(username, password);
+    if (!res.success) {
+      setStatus('idle');
+      setError(res.error);
+      setErrorKey(k => k + 1);
+      if (res.needsSetup && IS_ADMIN_AREA) setDialog('setup');
+      return;
+    }
+    setStatus('success');
+    later(() => setStatus('leaving'), SUCCESS_HOLD);
+    later(() => startSession(res.session), SUCCESS_HOLD + EXIT_DURATION);
   };
 
   const inputClass =
@@ -91,6 +88,8 @@ export const Login = () => {
     'border-slate-200 dark:border-neutral-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-neutral-500 ' +
     'outline-none transition-[border-color,box-shadow,background-color] duration-200 ' +
     'focus:border-indigo-500 focus:bg-white dark:focus:bg-neutral-950 focus:ring-4 focus:ring-indigo-500/15 disabled:opacity-60';
+
+  const footerLinkClass = 'underline underline-offset-2 hover:text-slate-600 dark:hover:text-neutral-300';
 
   const iconClass =
     'absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400 transition-colors duration-200 ' +
@@ -100,9 +99,9 @@ export const Login = () => {
     <div className="relative min-h-dvh w-full overflow-hidden bg-slate-50 dark:bg-black text-slate-900 dark:text-white select-none">
       {/* Animated background */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="absolute -top-32 -left-24 w-80 h-80 rounded-full bg-indigo-400/25 dark:bg-indigo-600/20 blur-3xl animate-drift" />
-        <div className="absolute top-1/3 -right-28 w-80 h-80 rounded-full bg-amber-300/30 dark:bg-amber-500/10 blur-3xl animate-drift" style={{ animationDelay: '-6s' }} />
-        <div className="absolute -bottom-32 left-1/4 w-96 h-96 rounded-full bg-emerald-300/20 dark:bg-emerald-500/10 blur-3xl animate-drift" style={{ animationDelay: '-12s' }} />
+        <div className="absolute -top-32 -left-24 w-80 h-80 rounded-full bg-indigo-400/25 dark:bg-indigo-600/30 blur-3xl animate-drift" />
+        <div className="absolute top-1/3 -right-28 w-80 h-80 rounded-full bg-purple-300/30 dark:bg-purple-600/25 blur-3xl animate-drift" style={{ animationDelay: '-6s' }} />
+        <div className="absolute -bottom-32 left-1/4 w-96 h-96 rounded-full bg-brand-cyan/15 dark:bg-brand-cyan/10 blur-3xl animate-drift" style={{ animationDelay: '-12s' }} />
         <div
           className="absolute inset-0 opacity-[0.35] dark:opacity-20"
           style={{
@@ -137,24 +136,24 @@ export const Login = () => {
               <div className="rounded-2xl animate-pop">
                 <img
                   src={logoSrc}
-                  alt="Boxy logo"
+                  alt="Company logo"
                   className="w-20 h-20 rounded-2xl object-cover shadow-lg shadow-indigo-500/10 animate-ringPulse"
                   draggable="false"
                 />
               </div>
             </div>
             <h1 className="mt-5 text-2xl font-semibold tracking-tight animate-fadeUp" style={stagger(0)}>
-              Welcome back
+              {IS_ADMIN_AREA ? 'Admin sign in' : 'Welcome back'}
             </h1>
             <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400 animate-fadeUp" style={stagger(1)}>
-              Sign in to {companyName}
+              {IS_ADMIN_AREA ? 'Decide who can use Ashvo POS' : `Sign in to ${companyName}`}
             </p>
           </div>
 
           {/* Card */}
           <div
             key={errorKey}
-            className={`rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white/90 dark:bg-neutral-950/90 backdrop-blur-sm shadow-sm p-5 sm:p-6 ${
+            className={`rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white/90 dark:bg-neutral-950/90 backdrop-blur-sm glow-brand p-5 sm:p-6 ${
               errorKey > 0 ? 'animate-shake' : 'animate-fadeUp'
             }`}
             style={errorKey > 0 ? undefined : stagger(1)}
@@ -231,7 +230,7 @@ export const Login = () => {
                   className={`group relative w-full h-12 rounded-xl font-medium text-[15px] text-white flex items-center justify-center gap-2 transition-all duration-300 active:scale-[0.98] disabled:cursor-not-allowed ${
                     status === 'success' || status === 'leaving'
                       ? 'bg-emerald-600'
-                      : 'bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-600/50'
+                      : 'bg-brand disabled:opacity-60'
                   }`}
                 >
                   {status === 'loading' && (
@@ -255,13 +254,40 @@ export const Login = () => {
                 </button>
               </div>
             </form>
+
+            {!IS_ADMIN_AREA && (
+              <button
+                type="button"
+                onClick={() => setDialog('signup')}
+                disabled={busy}
+                className="mt-3 w-full h-12 rounded-xl flex items-center justify-center gap-2 text-[15px] font-medium border border-slate-200 dark:border-neutral-800 text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-900 transition-colors disabled:opacity-60"
+              >
+                <UserPlus className="w-[18px] h-[18px]" />
+                Create new user
+              </button>
+            )}
           </div>
 
           <p className="mt-6 text-center text-xs text-slate-400 dark:text-neutral-500 animate-fadeIn" style={{ animationDelay: '500ms' }}>
-            Boxy POS & Kitchen ERP
+            {IS_ADMIN_AREA ? (
+              <>
+                <button type="button" onClick={goToCompanyArea} className={footerLinkClass}>Company sign in</button>
+                <span aria-hidden="true"> · </span>
+                <button type="button" onClick={() => setDialog('setup')} className={footerLinkClass}>Administrator setup</button>
+              </>
+            ) : (
+              <>
+                Ashvo POS
+                <span aria-hidden="true"> · </span>
+                <button type="button" onClick={goToAdminArea} className={footerLinkClass}>Admin page</button>
+              </>
+            )}
           </p>
         </div>
       </main>
+
+      <AdminSetupDialog isOpen={dialog === 'setup'} onClose={() => setDialog(null)} />
+      <SignUpDialog isOpen={dialog === 'signup'} onClose={() => setDialog(null)} />
     </div>
   );
 };
